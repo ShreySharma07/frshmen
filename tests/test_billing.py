@@ -275,9 +275,11 @@ def test_free_account_gets_402_on_the_agent_and_gemini_is_never_called(client):
 
 def test_free_account_has_three_fit_checks_premium_has_more(client, rzp):
     gemini_on(client)
-    assert client.get("/api/fit/quota", headers=ASHA_H).json()["limit"] == 3
+    quota = client.get("/api/fit/quota", headers=ASHA_H).json()
+    assert quota["limit"] == 3 and quota["premium"] == {"enabled": True, "active": False}
     subscribe_and_pay(client, rzp)
-    assert client.get("/api/fit/quota", headers=ASHA_H).json()["limit"] == 5
+    quota = client.get("/api/fit/quota", headers=ASHA_H).json()
+    assert quota["limit"] == 5 and quota["premium"] == {"enabled": True, "active": True}
 
 
 def test_a_grant_counts_as_premium(client):
