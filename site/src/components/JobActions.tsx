@@ -2,11 +2,12 @@
 // Under a job's Apply button: Save it to the tracker, and ask Gemini how well it fits the saved
 // resume (5 a day, docs/decisions.md 2026-11-04). Both need sign-in; neither loads supabase-js
 // unless a token has to be refreshed.
-import { Bookmark, BookmarkCheck, Loader2 } from "lucide-react";
+import { Bookmark, BookmarkCheck, Loader2, Lock } from "lucide-react";
 import dynamic from "next/dynamic";
 import { IntentLink } from "./IntentLink";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { setPremiumLocked } from "@/lib/premiumFlag";
 import { readSession, subscribeSession } from "@/lib/session";
 import { checkFit, fitQuota, saveJob, stageOf, STAGES, type Stage, type Verdict } from "@/lib/tracker";
 
@@ -69,10 +70,19 @@ type Fit =
 
 function FitCheck({ jobId, title, company, panels }: { jobId: string; title: string; company: string; panels?: HTMLElement | null }) {
   const [left, setLeft] = useState<number | null>(null);
+  const [limit, setLimit] = useState(5);
+  // Premium on and this person doesn't have it: Tailor opens /premium, and the last free fit check says what Premium adds.
+  const [locked, setLocked] = useState(false);
   const [tailorLeft, setTailorLeft] = useState<number | null>(null);
   const [tailoring, setTailoring] = useState(false);
   const [state, setState] = useState<Fit>({ kind: "idle" });
-  useEffect(() => { fitQuota().then((q) => { setLeft(q.remaining); setTailorLeft(q.tailor?.remaining ?? null); }).catch(() => {}); }, []);
+  useEffect(() => {
+    fitQuota().then((q) => {
+      const l = Boolean(q.premium?.enabled && !q.premium.active);
+      setLeft(q.remaining); setLimit(q.limit); setLocked(l); setPremiumLocked(l);
+      setTailorLeft(q.tailor?.remaining ?? null);
+    }).catch(() => {});
+  }, []);
 
   async function run() {
     try { localStorage.setItem(NOTICE_KEY, "1"); } catch {}
@@ -84,7 +94,7 @@ function FitCheck({ jobId, title, company, panels }: { jobId: string; title: str
     } catch (e) {
       const err = e as Error & { status?: number; freesAt?: string };
       const message = err.status === 409 ? <>Add your resume to your <IntentLink href="/profile/edit" className="font-medium text-accent-text underline">profile</IntentLink> first.</>
-        : err.status === 429 ? <>All 5 checks used. The next one frees up at {err.freesAt ? new Date(err.freesAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "a later time"}.</>
+        : err.status === 429 ? <>All {limit} checks used. The next one frees up at {err.freesAt ? new Date(err.freesAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "a later time"}.</>
         : err.status === 401 ? <><IntentLink href="/login" className="font-medium text-accent-text underline">Sign in</IntentLink> again to check your fit.</>
         : `Couldn't check right now (${err.message}).`;
       if (err.status === 429) setLeft(0);
@@ -108,7 +118,7 @@ function FitCheck({ jobId, title, company, panels }: { jobId: string; title: str
       {state.kind === "notice" && (
         <div role="dialog" aria-label="Before your first fit check" className="rounded-lg border border-line bg-surface p-4 text-body">
           <p>Gemini will compare this posting with the resume text saved on your profile.</p>
-          <p className="mt-1.5 text-muted">On Gemini&apos;s free tier, Google may use what it&apos;s sent to improve its products. You get 5 checks a day.</p>
+          <p className="mt-1.5 text-muted">On Gemini&apos;s free tier, Google may use what it&apos;s sent to improve its products. You get {limit} checks a day.</p>
           <div className="mt-3 flex gap-2">
             <button type="button" onClick={run} className="h-9 rounded-md bg-accent px-3.5 text-meta font-medium text-on-accent hover:bg-accent-hover">Continue</button>
             <button type="button" onClick={() => setState({ kind: "idle" })} className="h-9 rounded-md px-3 text-meta font-medium text-muted hover:bg-canvas hover:text-ink">Not now</button>
@@ -116,13 +126,27 @@ function FitCheck({ jobId, title, company, panels }: { jobId: string; title: str
         </div>
       )}
       {state.kind === "error" && <p role="alert" className="text-meta text-muted">{state.message}</p>}
+      {/* Sketch C: the free checks are used up; say what Premium adds, once. */}
+      {locked && left === 0 && (
+        <p className="text-meta text-muted">
+          {limit} of {limit} free checks used today. Premium gives 5 a day.{" "}
+          <IntentLink href="/premium" className="font-medium text-accent-text underline underline-offset-2">Get Premium</IntentLink>
+        </p>
+      )}
       {state.kind === "done" && (
         <VerdictCard v={state.verdict}>
           {/* The next step after a verdict: the resume, reworded toward this job (2 a day). */}
-          <button type="button" onClick={() => setTailoring(true)} disabled={tailorLeft === 0} className={btn}>
-            Tailor my resume for this job
-            {tailorLeft !== null && <span className="font-mono font-normal text-muted">· {tailorLeft} left today</span>}
-          </button>
+          {locked ? (
+            <IntentLink href="/premium" className={btn}>
+              <Lock aria-hidden className="size-3.5" /> Tailor my resume for this job
+              <span className="font-normal text-muted">· Premium</span>
+            </IntentLink>
+          ) : (
+            <button type="button" onClick={() => setTailoring(true)} disabled={tailorLeft === 0} className={btn}>
+              Tailor my resume for this job
+              {tailorLeft !== null && <span className="font-mono font-normal text-muted">· {tailorLeft} left today</span>}
+            </button>
+          )}
         </VerdictCard>
       )}
       </>)}

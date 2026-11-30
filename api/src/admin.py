@@ -24,6 +24,13 @@ SIGNUP_DAYS = 14
 ERRORS_SHOWN = 30
 
 
+class Grant(BaseModel):
+    """Premium given by hand in /admin (db/postgres/0023_billing.sql, premium_grants)."""
+    email: str = Field(min_length=3, max_length=320)
+    days: int = Field(ge=1, le=366)
+    reason: str = Field(min_length=1, max_length=200)
+
+
 class ManualJob(BaseModel):
     """A job typed in by an admin. Limits match db/postgres/0012_manual_jobs.sql."""
     company: str = Field(min_length=1, max_length=120)
@@ -216,5 +223,41 @@ def router(get_db: Callable[..., Any]) -> APIRouter:
             else:
                 gone = await db.all("DELETE FROM contacts WHERE source = $1 RETURNING id", [body.source.strip()])
         return {"deleted": len(gone)}
+
+    @r.get("/premium")
+    async def premium(response: Response, _: str = Depends(require_admin), db: Database = Depends(get_db)) -> dict[str, Any]:
+        """Premium at a glance (plan, step 5): paying people by plan, this month's charges from the
+        stored webhooks (amounts are in paise), and the hand-made grants still running."""
+        response.headers["Cache-Control"] = "no-store"
+        plans = await db.all("SELECT plan, count(DISTINCT user_id) AS n FROM subscriptions "
+                             "WHERE status IN ('authenticated', 'active') "
+                             "OR (status IN ('pending', 'cancelled') AND current_end > now()) GROUP BY plan")
+        month = await db.all(
+            "SELECT count(*) AS charges, COALESCE(sum((payload #>> '{payload,payment,entity,amount}')::bigint), 0) AS paise "
+            "FROM billing_events WHERE type = 'subscription.charged' AND received_at >= date_trunc('month', now())")
+        grants = await db.all("SELECT g.id, u.email, g.until, g.reason, g.created_at FROM premium_grants g "
+                              "JOIN auth.users u ON u.id = g.user_id WHERE g.until > now() ORDER BY g.until")
+        by_plan = {r["plan"]: int(r["n"]) for r in plans}
+        return {"active": sum(by_plan.values()), "by_plan": by_plan,
+                "this_month": {"charges": int(month[0]["charges"]), "rupees": int(month[0]["paise"]) // 100},
+                "grants": grants}
+
+    @r.post("/premium/grants", status_code=201)
+    async def grant(body: Grant, uid: str = Depends(require_admin), db: Database = Depends(get_db)) -> dict[str, Any]:
+        """Premium by hand, for beta testers or a subscription moved between accounts (edge cases 19, 24)."""
+        found = await db.all("SELECT id::text AS id FROM auth.users WHERE lower(email) = lower($1)", [body.email.strip()])
+        if not found:
+            raise HTTPException(status_code=404, detail="no account with that email")
+        row = await db.all("INSERT INTO premium_grants (user_id, until, reason, granted_by) "
+                           "VALUES ($1::uuid, now() + make_interval(days => $2), $3, $4::uuid) RETURNING id, until",
+                           [found[0]["id"], body.days, body.reason.strip(), uid])
+        return row[0]
+
+    @r.post("/premium/grants/{grant_id}/end")
+    async def end_grant(grant_id: int, _: str = Depends(require_admin), db: Database = Depends(get_db)) -> dict[str, bool]:
+        done = await db.all("UPDATE premium_grants SET until = now() WHERE id = $1 AND until > now() RETURNING id", [grant_id])
+        if not done:
+            raise HTTPException(status_code=404, detail="no running grant with that id")
+        return {"ended": True}
 
     return r

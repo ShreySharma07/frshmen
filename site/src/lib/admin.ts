@@ -57,3 +57,19 @@ export const importContacts = (body: { kind: ContactKind; source: string; csv: s
   api("/api/admin/contacts/import", { method: "POST", body: JSON.stringify(body) });
 export const deleteContacts = (body: { email: string } | { source: string }): Promise<{ deleted: number }> =>
   api("/api/admin/contacts/delete", { method: "POST", body: JSON.stringify(body) });
+
+// --- Premium (api/src/admin.py: /api/admin/premium) ------------------------------------------
+
+export interface PremiumGrantRow { id: number; email: string; until: string; reason: string; created_at: string }
+export interface PremiumOverview {
+  active: number;
+  by_plan: Partial<Record<"monthly" | "quarterly", number>>;
+  this_month: { charges: number; rupees: number };
+  grants: PremiumGrantRow[];
+}
+
+export const premiumOverview = (): Promise<PremiumOverview> => api("/api/admin/premium");
+export const grantPremium = (email: string, days: number, reason: string): Promise<{ id: number; until: string }> =>
+  api("/api/admin/premium/grants", { method: "POST", body: JSON.stringify({ email, days, reason }) });
+export const endGrant = (id: number): Promise<{ ended: boolean }> =>
+  api(`/api/admin/premium/grants/${id}/end`, { method: "POST" });

@@ -19,6 +19,8 @@ import {
 import { AccountShell, NotSetUp } from "./AccountShell";
 import { PreviewLine, PreviewPanel, useProfilePreview } from "./ProfilePreview";
 import { LinkedInConnections } from "./LinkedInConnections";
+import { BillingSection } from "@/components/premium/BillingSection";
+import { cancelPremium } from "@/lib/billing";
 
 // The job list's "I have" bands; each is saved as its typical years (0, 2, 4, 6, 8).
 const YEARS = BAND_CHOICES.map((c) => ({ v: c.years, label: c.band.replace("-", "–") }));
@@ -135,6 +137,12 @@ export function ProfileForm() {
     if (!confirm("Delete your Aventra account: your sign-in, profile, resume, saved chats and LinkedIn connections? This can't be undone.")) return;
     const sb = supabase();
     setSave({ kind: "saving" });
+    // Premium first, at once: otherwise Razorpay keeps charging for an account that's gone (edge
+    // case 17). 404 means payments aren't set up, so there is nothing to stop.
+    try { await cancelPremium(true); } catch (e) {
+      const err = e as Error & { status?: number };
+      if (err.status !== 404) return setSave({ kind: "error", message: `Couldn't stop Premium first: ${err.message}` });
+    }
     // The PDF first (storage only takes deletes through its own API), then the account itself:
     // delete_my_account removes the sign-in, and with it everything else that is yours
     // (db/postgres/0021_delete_my_account.sql; docs/decisions.md, 2026-11-18).
@@ -244,6 +252,8 @@ export function ProfileForm() {
       </form>
 
       {exists && <LinkedInConnections userId={user.id} />}
+
+      {exists && <BillingSection />}
 
       {exists && (
         <button type="button" onClick={deleteEverything} disabled={busy}

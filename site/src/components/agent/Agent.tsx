@@ -9,8 +9,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AccountShell, NotSetUp } from "@/components/account/AccountShell";
 import { FitRing } from "@/components/board/FitRing";
 import { Today } from "@/components/board/Today";
+import { PremiumLock } from "@/components/premium/PremiumLock";
 import { fetchJobs, type JobSummary } from "@/lib/api";
 import { brief, followUpsDue, isStrongMatch } from "@/lib/board";
+import { setPremiumLocked } from "@/lib/premiumFlag";
 import { profileFilters, toApiParams, toSearch } from "@/lib/filters";
 import { shortDate } from "@/lib/format";
 import { skillsIn } from "@/lib/skills";
@@ -30,7 +32,7 @@ export function Agent() {
   return <Page user={load.user} profile={load.profile} />;
 }
 
-interface Data { tracked: Tracked[]; fresh: JobSummary[]; checks: FitCheck[]; quota: Quota | null; tailored: TailoredRow[] }
+interface Data { tracked: Tracked[]; fresh: JobSummary[]; checks: FitCheck[]; quota: Quota | null; tailored: TailoredRow[]; locked: boolean }
 
 function Page({ user, profile }: { user: User; profile: Profile }) {
   const filters = useMemo(() => profileFilters(profile.yoe, profile.target_roles), [profile.yoe, profile.target_roles]);
@@ -42,13 +44,19 @@ function Page({ user, profile }: { user: User; profile: Profile }) {
   const reloadTracked = useCallback(() => { trackedJobs().then((tracked) => setData((d) => (d ? { ...d, tracked } : d))).catch(() => {}); }, []);
   useEffect(() => {
     Promise.allSettled([trackedJobs(), fetchJobs({ ...toApiParams(filters), posted: "24h" }, 1, false), recentChecks(10), fitQuota(), recentTailored(20)])
-      .then(([tracked, fresh, checks, quota, tailored]) => setData({
+      .then(([tracked, fresh, checks, quota, tailored]) => {
+        // With Premium on, a free account sees the lock instead of the chat (the API refuses it too).
+        const locked = quota.status === "fulfilled" && Boolean(quota.value.premium?.enabled && !quota.value.premium.active);
+        if (quota.status === "fulfilled") setPremiumLocked(locked);
+        setData({
         tracked: tracked.status === "fulfilled" ? tracked.value : [],
         fresh: fresh.status === "fulfilled" ? fresh.value.jobs : [],
         checks: checks.status === "fulfilled" ? checks.value : [],
         quota: quota.status === "fulfilled" && quota.value.enabled ? quota.value : null,
         tailored: tailored.status === "fulfilled" ? tailored.value : [],
-      }));
+        locked,
+      });
+      });
   }, [filters]);
 
   // The latest Gemini verdict per job upgrades (or settles) what the rules say.
@@ -66,7 +74,7 @@ function Page({ user, profile }: { user: User; profile: Profile }) {
           </button>
         ))}
       </div>
-      {view === "chat" ? <Chats name={profile.name} initialRemaining={data?.quota?.agent?.remaining ?? null}
+      {view === "chat" && data?.locked ? <PremiumLock price={99} /> : view === "chat" ? <Chats name={profile.name} initialRemaining={data?.quota?.agent?.remaining ?? null}
         resume={{ userId: user.id, name: profile.name, text: profile.resume_text ?? "", fileName: profile.resume_name, path: profile.resume_path, doc: profile.resume_doc }} /> : <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 className="max-w-[24ch] font-display text-headline lg:text-hero" aria-live="polite">{data ? brief(strong.length, followUps.length) : "Reading today's jobs…"}</h2>

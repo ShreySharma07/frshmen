@@ -120,6 +120,11 @@ def subscribe_and_pay(client, rzp, headers=ASHA_H, plan="monthly"):
     return sid, res
 
 
+def stored_status():
+    with psycopg.connect(PG) as conn:
+        return conn.execute("SELECT status FROM subscriptions").fetchone()[0]
+
+
 def me(client, headers=ASHA_H):
     return client.get("/api/billing/me", headers=headers).json()
 
@@ -182,7 +187,8 @@ def test_verify_refuses_a_bad_signature(client, rzp):
     rzp.pay(sid)
     res = client.post("/api/billing/verify", headers=ASHA_H, json={
         "razorpay_payment_id": "pay_1", "razorpay_subscription_id": sid, "razorpay_signature": "0" * 64})
-    assert res.status_code == 400 and me(client)["premium"] is False
+    # Nothing written from a forged signature (asked directly: /me would re-read Razorpay itself).
+    assert res.status_code == 400 and stored_status() == "created"
 
 
 def test_verify_refuses_someone_elses_subscription(client, rzp):
@@ -198,7 +204,7 @@ def test_webhook_with_a_bad_signature_changes_nothing(client, rzp):
     sid = client.post("/api/billing/subscribe", json={"plan": "monthly"}, headers=ASHA_H).json()["subscription_id"]
     rzp.pay(sid)
     assert webhook(client, "subscription.activated", rzp.subs[sid], secret="wrong").status_code == 400
-    assert me(client)["premium"] is False
+    assert stored_status() == "created"
 
 
 def test_a_replayed_webhook_changes_nothing(client, rzp):
@@ -275,9 +281,11 @@ def test_free_account_gets_402_on_the_agent_and_gemini_is_never_called(client):
 
 def test_free_account_has_three_fit_checks_premium_has_more(client, rzp):
     gemini_on(client)
-    assert client.get("/api/fit/quota", headers=ASHA_H).json()["limit"] == 3
+    quota = client.get("/api/fit/quota", headers=ASHA_H).json()
+    assert quota["limit"] == 3 and quota["premium"] == {"enabled": True, "active": False}
     subscribe_and_pay(client, rzp)
-    assert client.get("/api/fit/quota", headers=ASHA_H).json()["limit"] == 5
+    quota = client.get("/api/fit/quota", headers=ASHA_H).json()
+    assert quota["limit"] == 5 and quota["premium"] == {"enabled": True, "active": True}
 
 
 def test_a_grant_counts_as_premium(client):
@@ -295,3 +303,36 @@ def test_with_premium_off_nothing_is_locked(client):
     res = client.post("/api/agent/chat", headers=ASHA_H, json={"messages": [{"role": "user", "text": "hello"}]})
     assert res.status_code != 402
     assert me(client)["enabled"] is False
+
+
+# --- Lost messages: edge cases 4 and 7 ----------------------------------------------------
+
+def test_paid_but_webhook_and_verify_both_lost_is_fixed_on_the_next_visit(client, rzp):
+    # Edge case 7: Razorpay took the money, but neither the webhook nor verify reached us.
+    sid = client.post("/api/billing/subscribe", json={"plan": "monthly"}, headers=ASHA_H).json()["subscription_id"]
+    rzp.pay(sid)
+    assert me(client)["premium"] is True  # /me re-reads the unfinished subscription from Razorpay
+
+
+def test_a_stale_live_subscription_is_re_read(client, rzp):
+    sid, _ = subscribe_and_pay(client, rzp)
+    rzp.subs[sid]["status"] = "halted"  # the halted webhook was lost
+    with psycopg.connect(PG, autocommit=True) as conn:
+        conn.execute("UPDATE subscriptions SET updated_at = now() - interval '2 days'")
+    assert me(client)["premium"] is False
+
+
+def test_abandoned_checkouts_are_deleted_after_a_day(client, rzp):
+    # Edge case 4.
+    client.post("/api/billing/subscribe", json={"plan": "monthly"}, headers=ASHA_H)
+    with psycopg.connect(PG, autocommit=True) as conn:
+        conn.execute("UPDATE subscriptions SET created_at = now() - interval '2 days'")
+    me(client)
+    with psycopg.connect(PG) as conn:
+        assert conn.execute("SELECT count(*) FROM subscriptions").fetchone() == (0,)
+
+
+def test_razorpay_down_while_re_reading_still_answers(client, rzp):
+    client.post("/api/billing/subscribe", json={"plan": "monthly"}, headers=ASHA_H)
+    rzp.down = True
+    assert client.get("/api/billing/me", headers=ASHA_H).status_code == 200

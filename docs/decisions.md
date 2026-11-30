@@ -4,6 +4,28 @@ Newest first. Each entry: date, options considered, choice, why.
 
 ---
 
+## 2026-11-30 — Premium built (Razorpay subscriptions), switched off until launch
+- **What exists:** migration `0023` (subscriptions, billing_events, premium_grants, `is_premium`),
+  `api/src/billing.py` (`/api/billing/subscribe|verify|cancel|me|webhook`), the gates (agent and
+  tailoring need Premium; free accounts get 3 fit checks a day, Premium 5), `/premium`, the agent's
+  lock, Profile → Billing, and `/admin` → Premium (counts, this month's charges, grants by email).
+  Screens follow Shrey's approved sketch (A–E).
+- **Off by default:** nothing is locked until the Worker var `PREMIUM` is `on` (repo variable).
+- **Tables reference `auth.users`**, not `students` (the H1 lesson): re-creating a profile can't
+  wipe what someone paid for. `delete_my_account()` refuses while a subscription can still
+  charge; "Delete everything" cancels on Razorpay first (edge case 17).
+- **No scheduled job for lost messages (edge cases 4 and 7):** `/api/billing/me` re-reads from
+  Razorpay the person's unfinished checkouts and any live subscription not heard about for a
+  day, and deletes checkouts left unfinished for a day. Why: a Worker cron or an Actions job would
+  need the Razorpay secret in a second place; the person who paid opens Premium or Billing
+  anyway. A subscription halted while its owner never visits stays "active" here until the
+  halted webhook arrives or they visit; Razorpay retries webhooks for 24 hours.
+- **Not yet:** switching plans and "Resume" after cancelling (cancel, then subscribe again), the
+  mandate-revoked banner (case 9; the Billing section shows a failing renewal).
+- **Rotating a leaked key (edge case 16):** Razorpay dashboard → API keys → regenerate (or
+  Webhooks → edit the secret); update the repo secrets `RAZORPAY_KEY_SECRET` /
+  `RAZORPAY_WEBHOOK_SECRET`; re-run "Deploy site", which puts them into the Worker.
+
 ## 2026-11-30 — Pipeline failure alert, and the Hyperdrive id out of the source
 - **Alert, options:** a GitHub issue · a Telegram bot message · email through Resend (needs the
   domain). **Choice (Shrey):** a GitHub issue. A failed "Fetch and publish jobs" run opens one

@@ -370,7 +370,10 @@ def create_app(docs: bool = False) -> FastAPI:
         who = person(request, uid)
         return {**await allowance(db, who, "fit_check", await limit_for(request, db, uid, "fit_check")),
                 "enabled": fit_check_enabled(request),
-                "tailor": await allowance(db, who, "tailor"), "agent": await allowance(db, who, "agent_message")}
+                "tailor": await allowance(db, who, "tailor"), "agent": await allowance(db, who, "agent_message"),
+                # The page's locks (Tailor, the agent, checks past the free 3) read this.
+                "premium": {"enabled": billing.premium_on(request),
+                            "active": billing.premium_on(request) and await billing.is_premium(db, uid)}}
 
     async def gemini_job(request: Request, db: Database, uid: str, job_id: str, kind: str):
         """The shared start of a Gemini run for one job: config, job, saved resume, and a held place

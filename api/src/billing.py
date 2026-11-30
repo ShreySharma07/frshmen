@@ -148,6 +148,27 @@ async def save(db: Database, cfg: Config, sub: dict[str, Any], cancel_at_end: bo
     return owner
 
 
+# --- Lost messages -------------------------------------------------------------------------
+
+async def refresh(db: Database, cfg: Config | None, uid: str) -> None:
+    """When the person opens Premium or Billing: re-read from Razorpay their unfinished checkouts and
+    any live subscription we haven't heard about for a day, so a payment whose webhook and verify
+    were both lost still switches Premium on (edge case 7). Checkouts left unfinished for a day are
+    deleted (edge case 4). Razorpay being down only means the stored copy is shown."""
+    await db.all("DELETE FROM subscriptions WHERE user_id = $1::uuid AND status = 'created' "
+                 "AND created_at < now() - interval '1 day'", [uid])
+    if cfg is None:
+        return
+    stale = await db.all("SELECT razorpay_subscription_id FROM subscriptions WHERE user_id = $1::uuid AND "
+                         "(status = 'created' OR (status = ANY($2::text[]) AND updated_at < now() - interval '1 day'))",
+                         [uid, list(LIVE)])
+    for row in stale:
+        try:
+            await save(db, cfg, await razorpay(cfg, "GET", f"/subscriptions/{row['razorpay_subscription_id']}"))
+        except BillingUnavailable:
+            return
+
+
 # --- Who is premium -------------------------------------------------------------------------
 
 async def is_premium(db: Database, uid: str) -> bool:
@@ -201,6 +222,7 @@ def router(get_db: Callable[..., Any]) -> APIRouter:
     async def me(request: Request, response: Response, uid: str = Depends(current_user),
                  db: Database = Depends(get_db)) -> dict[str, Any]:
         response.headers["Cache-Control"] = "no-store"
+        await refresh(db, config(request), uid)
         return await summary(db, request, uid)
 
     @r.post("/subscribe")
