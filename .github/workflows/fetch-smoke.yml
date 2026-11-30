@@ -10,6 +10,10 @@ on:
       - .github/workflows/fetch-smoke.yml
   workflow_dispatch:
 
+# Read the repo, nothing else (security review L3).
+permissions:
+  contents: read
+
 jobs:
   fetch:
     runs-on: ubuntu-latest
