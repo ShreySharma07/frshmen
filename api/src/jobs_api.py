@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 
 import admin
 import agent
+import billing
 import edge
 import fit
 import job_text
@@ -126,6 +127,9 @@ FIT_DAILY = 5
 TAILOR_DAILY = 2
 AGENT_DAILY = 20  # agent chat messages (docs/decisions.md, 2026-11-13, A1)
 LIMITS = {"fit_check": FIT_DAILY, "tailor": TAILOR_DAILY, "agent_message": AGENT_DAILY}
+# With Premium on, a free account gets this many fit checks a day; Premium keeps FIT_DAILY
+# (docs/decisions.md, 2026-11-15).
+FREE_FIT_DAILY = 3
 # The table that keeps each Gemini job's result, by the kind of use it is counted as.
 RESULTS = {"fit_check": "fit_checks", "tailor": "tailored_resumes"}
 FIT_WINDOW = "interval '24 hours'"
@@ -192,6 +196,7 @@ def create_app(docs: bool = False) -> FastAPI:
     app = FastAPI(title="Aventra", docs_url="/api/docs" if docs else None, redoc_url=None,
                   openapi_url="/api/openapi.json" if docs else None)
     app.include_router(admin.router(get_db))
+    app.include_router(billing.router(get_db))
     edge.install(app)  # rate limits per visitor, then the cache for public data (edge.py)
 
     @app.middleware("http")
@@ -302,6 +307,9 @@ def create_app(docs: bool = False) -> FastAPI:
         config = fit_config(request)
         if config is None:
             raise HTTPException(status_code=404, detail="the agent is turned off")
+        # Premium only, checked before anything is counted or sent to Gemini (plan, step 8).
+        if billing.premium_on(request) and not await billing.is_premium(db, uid):
+            raise HTTPException(status_code=402, detail="Premium only")
         rows = await db.all("SELECT name, yoe, grad_year, target_roles, resume_text FROM students WHERE id = $1", [uid])
         if not rows:
             raise HTTPException(status_code=409, detail="save your profile first")
@@ -346,15 +354,22 @@ def create_app(docs: bool = False) -> FastAPI:
             raise HTTPException(status_code=503, detail=str(e)) from None
         return {**result, "remaining": AGENT_DAILY - used - 1}
 
-    async def allowance(db: Database, who: str, kind: str) -> dict[str, Any]:
+    async def limit_for(request: Request, db: Database, uid: str, kind: str) -> int:
+        """A day's allowance for this person: fewer fit checks without Premium, once Premium is on."""
+        if kind == "fit_check" and billing.premium_on(request) and not await billing.is_premium(db, uid):
+            return FREE_FIT_DAILY
+        return LIMITS[kind]
+
+    async def allowance(db: Database, who: str, kind: str, limit: int | None = None) -> dict[str, Any]:
         used, frees = await usage.used(db, who, kind)
-        limit = LIMITS[kind]
+        limit = LIMITS[kind] if limit is None else limit
         return {"limit": limit, "used": used, "remaining": max(0, limit - used), "frees_at": frees if used >= limit else None}
 
     @app.get("/api/fit/quota")
     async def quota(request: Request, uid: str = Depends(current_user), db: Database = Depends(get_db)) -> dict[str, Any]:
         who = person(request, uid)
-        return {**await allowance(db, who, "fit_check"), "enabled": fit_check_enabled(request),
+        return {**await allowance(db, who, "fit_check", await limit_for(request, db, uid, "fit_check")),
+                "enabled": fit_check_enabled(request),
                 "tailor": await allowance(db, who, "tailor"), "agent": await allowance(db, who, "agent_message")}
 
     async def gemini_job(request: Request, db: Database, uid: str, job_id: str, kind: str):
@@ -373,7 +388,9 @@ def create_app(docs: bool = False) -> FastAPI:
         resume = (profile[0]["resume_text"] or "").strip() if profile else ""
         if len(resume) < 50:
             raise HTTPException(status_code=409, detail="add your resume to your profile first")
-        limit, table, who = LIMITS[kind], RESULTS[kind], person(request, uid)
+        if kind == "tailor" and billing.premium_on(request) and not await billing.is_premium(db, uid):
+            raise HTTPException(status_code=402, detail="Premium only")
+        limit, table, who = await limit_for(request, db, uid, kind), RESULTS[kind], person(request, uid)
         # The person's lock makes two requests sent at once count one after the other.
         async with db.transaction():
             await usage.lock(db, who)
