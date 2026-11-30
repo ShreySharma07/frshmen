@@ -115,6 +115,12 @@ def test_search_and_company_filter(client):
     assert {j["company"] for j in client.get("/api/jobs?company=CRED").json()["jobs"]} == {"CRED"}
 
 
+def test_docs_are_off_and_meta_hides_pipeline_errors(client):
+    # Security review L5: no route map in production, and no board error text in /api/meta.
+    assert client.get("/api/docs").status_code == 404 and client.get("/api/openapi.json").status_code == 404
+    assert set(client.get("/api/meta").json()["last_run"]) == {"finished_at", "companies_ok", "jobs_new"}
+
+
 def test_search_wildcards_are_literal(client):
     # Security review L9: "%" or "_" typed in the search box are characters, not wildcards.
     assert client.get("/api/jobs?q=%25").json()["jobs"] == []

@@ -186,8 +186,11 @@ def _since(hours: int) -> datetime:
     return datetime.now(timezone.utc) - timedelta(hours=hours)
 
 
-def create_app() -> FastAPI:
-    app = FastAPI(title="Aventra", docs_url="/api/docs", openapi_url="/api/openapi.json")
+def create_app(docs: bool = False) -> FastAPI:
+    """`docs`: serve /api/docs and the OpenAPI schema. Off in production (security review L5): the
+    schema maps every route, admin ones too. scripts/dev_api.py turns it on locally."""
+    app = FastAPI(title="Aventra", docs_url="/api/docs" if docs else None, redoc_url=None,
+                  openapi_url="/api/openapi.json" if docs else None)
     app.include_router(admin.router(get_db))
     edge.install(app)  # rate limits per visitor, then the cache for public data (edge.py)
 
@@ -442,7 +445,8 @@ def create_app() -> FastAPI:
         # Before the pipeline's first Supabase run there may be no snapshot; compute it live.
         value = snap[0]["value"] if snap else (await db.all(META_SELECT))[0]["value"]
         filters = json.loads(value)
-        last_run = await db.all("SELECT * FROM runs ORDER BY id DESC LIMIT 1")
+        # Only what the page shows: `runs` also holds each board's error text (security review L5).
+        last_run = await db.all("SELECT finished_at, companies_ok, jobs_new FROM runs ORDER BY id DESC LIMIT 1")
         return {
             **filters,
             "levels": {lvl: (filters.get("levels") or {}).get(lvl, 0) for lvl in ("fresher", "maybe", "experienced")},
