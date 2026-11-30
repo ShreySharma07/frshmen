@@ -69,7 +69,11 @@ export interface Verdict {
 }
 export interface FitCheck { id: number; job_id: string; result: Verdict; created_at: string; jobs: Tracked["jobs"] }
 export interface Allowance { limit: number; used: number; remaining: number; frees_at: string | null }
-export interface Quota extends Allowance { enabled: boolean; tailor: Allowance; agent?: Allowance }
+export interface Quota extends Allowance {
+  enabled: boolean; tailor: Allowance; agent?: Allowance;
+  /** Premium switched on (PREMIUM), and whether this person has it (api/src/billing.py). */
+  premium?: { enabled: boolean; active: boolean };
+}
 
 export async function recentChecks(limit = 5): Promise<FitCheck[]> {
   // Checks still waiting for Gemini hold {"pending": true}; only finished verdicts are listed.
