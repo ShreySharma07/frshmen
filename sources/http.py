@@ -108,6 +108,11 @@ class HttpClient:
              extra_headers: dict[str, str] | None = None) -> Any | None:
         # Encode once here so no adapter has to remember; the cache, pacing and request all use it.
         url = ascii_url(url)
+        # Sitemaps and job feeds are third-party text: a "file://" or "ftp://" link in one must not
+        # make the pipeline read local files or other protocols (security review L7). Treated
+        # like a missing page, so one bad link doesn't fail its whole board.
+        if urlparse(url).scheme not in ("http", "https"):
+            return None
         host = urlparse(url).netloc
         cached = self._cache_read(url) if data is None and not with_url else None
         if fresh_days and cached and time.time() - cached.get("stored_at", 0) < fresh_days * 86400:

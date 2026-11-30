@@ -174,3 +174,15 @@ def test_raw_and_encoded_forms_share_one_cache_entry(tmp_path, monkeypatch, no_s
     client.get_text("https://x.com/job/é")
     assert client.get_text("https://x.com/job/%C3%A9") == "page"
     assert seen[1].get_header("If-none-match") == '"v1"'
+
+
+# --- only http(s) (security review L7) ------------------------------------------------------
+
+@pytest.mark.parametrize("url", ["file:///etc/passwd", "ftp://example.com/jobs.xml", "javascript:alert(1)"])
+def test_non_http_urls_are_never_opened(url, monkeypatch):
+    def opened(*a, **k):
+        raise AssertionError("urlopen must not be called")
+
+    monkeypatch.setattr(http_mod.urllib.request, "urlopen", opened)
+    assert HttpClient().get_text(url) is None
+    assert HttpClient().get_json(url) is None
