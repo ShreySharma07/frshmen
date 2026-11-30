@@ -251,3 +251,13 @@ def test_open_jobs_reads_a_boards_open_jobs_with_their_company(pg):
     run(pg, [job("1"), job("3", slug="other")], 3, boards=(("ashby", "acme"), ("ashby", "other")))
     run(pg, [job("1"), job("3", slug="other")], 6, boards=(("ashby", "acme"), ("ashby", "other")))  # 2 closes
     assert sorted(fetch_jobs.open_jobs(PG, "ashby:acme:")) == [("ashby:acme:1", "Acme")]
+
+
+@needs_pg
+def test_only_http_job_links_are_published_and_the_table_refuses_others(pg):
+    # Security review L8: the job pane opens `url`; a "javascript:" link must never be stored.
+    bad = dict(job("2"), url="javascript:alert(1)")
+    assert run(pg, [job("1"), bad], 0)["new"] == 1
+    assert one(pg, "SELECT count(*) FROM jobs WHERE id = 'ashby:acme:2'") == (0,)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        pg.execute("UPDATE jobs SET url = 'data:text/html,x' WHERE id = 'ashby:acme:1'")

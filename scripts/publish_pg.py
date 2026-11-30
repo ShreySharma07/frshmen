@@ -52,6 +52,7 @@ from pg_queries import SNAPSHOT  # noqa: E402
 from text_store import TextStore, from_env  # noqa: E402
 
 KEEP_LABELS = 2  # current + previous, enough to check a rules update for regressions
+HTTP_URL = re.compile(r"https?://", re.I)
 KEEP_CLOSED_DAYS = 14  # a closed job stays this long, so a board that comes back reopens it (docs/decisions.md)
 SAME_TEXT = 0.9  # shingle overlap above which two descriptions are the same posting
 _SHINGLE = 5
@@ -153,7 +154,8 @@ WHERE l.job_id = old.job_id AND l.rules_version = old.rules_version AND old.rn >
 def publish(pg: psycopg.Connection, payload: dict[str, Any], now: datetime | None = None,
             store: TextStore | None = None) -> dict[str, int]:
     now = now or datetime.now(timezone.utc)
-    rows = [to_row(j) for j in payload["jobs"]]
+    # Only http(s) links reach the page (security review L8; jobs_url_http in 0022 is the backstop).
+    rows = [to_row(j) for j in payload["jobs"] if HTTP_URL.match(j.get("url") or "")]
     for r in rows:
         r["repost_key"] = repost_key(r["company"], r["title"], r["location_raw"])
     counts = dict(new=0, changed=0, reclassified=0, reopened=0, reposts=0, missed=0, closed=0, texts=0, purged=0)
