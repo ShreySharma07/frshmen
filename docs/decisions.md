@@ -4,6 +4,20 @@ Newest first. Each entry: date, options considered, choice, why.
 
 ---
 
+## 2026-11-30 — Pipeline failure alert, and the Hyperdrive id out of the source
+- **Alert, options:** a GitHub issue · a Telegram bot message · email through Resend (needs the
+  domain). **Choice (Shrey):** a GitHub issue. A failed "Fetch and publish jobs" run opens one
+  "Pipeline failing" issue (later failures comment on it), which GitHub emails and pushes to the
+  phone; the next passing run comments and closes it. Free, no setup. Why now: the daily run
+  failed silently from 2026-11-19 to 11-21.
+- **Hyperdrive id (security review I2), options:** inject it at deploy from a secret · record an
+  exception to the no-ids rule. **Choice (Shrey):** inject. `api/wrangler.jsonc` keeps the
+  placeholder `HYPERDRIVE_ID`; `deploy.yml` fills it from the repo secret `HYPERDRIVE_ID` and stops
+  if the secret is missing. The old id stays in git history; it grants nothing without the
+  Cloudflare token.
+- **Security review L2–L9:** done in the same PR (headers, deploy token scope, workflow input,
+  docs off, pinned dependencies, http(s)-only links, literal search).
+
 ## 2026-11-19 — Unexpected API errors no longer show their cause
 - **Before:** any unhandled error returned `{"error": "<ExceptionType>: <first 300 chars>"}` with a
   500, so a failure was diagnosable from the browser. That assumed a read-only API with nothing
