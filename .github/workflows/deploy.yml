@@ -66,6 +66,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HYPERDRIVE_ID: ${{ secrets.HYPERDRIVE_ID }}
           # An exact wrangler for the secret uploads, not whatever is latest (security review L3).
           WRANGLER: wrangler@4.162.0
           # The API checks sign-ins with Supabase (api/src/auth.py) and runs fit checks with Gemini
@@ -80,6 +81,13 @@ jobs:
           # descriptions from Supabase Storage first. Anything else keeps it on the jobs table.
           JOB_TEXT: ${{ vars.JOB_TEXT || 'off' }}
         run: |
+          # The Hyperdrive id lives in a repo secret, not in wrangler.jsonc (security review I2).
+          if [ -z "$HYPERDRIVE_ID" ]; then
+            echo "::error::Repo secret HYPERDRIVE_ID is missing (Cloudflare > Hyperdrive > your config's ID)."
+            exit 1
+          fi
+          sed -i "s/\"HYPERDRIVE_ID\"/\"$HYPERDRIVE_ID\"/" wrangler.jsonc
+          grep -q "\"$HYPERDRIVE_ID\"" wrangler.jsonc
           uv run pywrangler deploy --var "SUPABASE_URL:$SUPABASE_URL" --var "SUPABASE_PUBLISHABLE_KEY:$SUPABASE_PUBLISHABLE_KEY" --var "JOB_TEXT:$JOB_TEXT"
           # A Worker secret, never a var: copied from the repo secret on each deploy so a new Worker
           # (like the rename to aventra) gets it without a manual step.
