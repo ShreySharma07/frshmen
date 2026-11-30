@@ -248,7 +248,8 @@ def create_app() -> FastAPI:
         if city:
             where.append(f"{p(city)} = ANY(cities)")
         if q and q.strip():
-            pattern = p(f"%{q.strip()[:MAX_QUERY_CHARS]}%")
+            # Typed "%" and "_" are characters, not wildcards (security review L9).
+            pattern = p(agent._like(q.strip()[:MAX_QUERY_CHARS]))
             where.append(f"(title ILIKE {pattern} OR company ILIKE {pattern})")
         cond = " AND ".join(where)
         filters = list(p)

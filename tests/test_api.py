@@ -115,6 +115,13 @@ def test_search_and_company_filter(client):
     assert {j["company"] for j in client.get("/api/jobs?company=CRED").json()["jobs"]} == {"CRED"}
 
 
+def test_search_wildcards_are_literal(client):
+    # Security review L9: "%" or "_" typed in the search box are characters, not wildcards.
+    assert client.get("/api/jobs?q=%25").json()["jobs"] == []
+    assert client.get("/api/jobs?q=_").json()["jobs"] == []
+    assert client.get("/api/jobs?q=pine_one").json()["jobs"] == []
+
+
 def test_detail_has_description_and_parsed_evidence(client):
     job = client.get("/api/jobs/greenhouse:humeai:4775962008").json()
     assert job["level"] == "experienced" and "2+ years" in job["description_text"]
