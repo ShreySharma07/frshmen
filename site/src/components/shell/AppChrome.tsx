@@ -1,10 +1,11 @@
 "use client";
 // Sidebar, phone tab bar and the search bar. Kept light: it rides on the job list's first load.
-import { Bot, BriefcaseBusiness, ChartNoAxesColumn, KanbanSquare, Search } from "lucide-react";
+import { Bot, BriefcaseBusiness, ChartNoAxesColumn, KanbanSquare, Lock, Search } from "lucide-react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { IntentLink } from "@/components/IntentLink";
+import { readPremiumLocked, subscribePremiumLocked } from "@/lib/premiumFlag";
 import { readSession, subscribeSession } from "@/lib/session";
 import { SECTIONS, isCurrent } from "./sections";
 import { HomeLink } from "@/components/HomeLink";
@@ -23,6 +24,8 @@ const WIDE = () => matchMedia("(min-width: 64rem)").matches;
 export function AppChrome({ logo, children }: { logo: React.ReactNode; children: React.ReactNode }) {
   const session = useSyncExternalStore(subscribeSession, readSession, () => null);
   const path = usePathname();
+  // A lock on Agent once the page has learned the agent is Premium-only for this person (no request here).
+  const agentLocked = useSyncExternalStore(subscribePremiumLocked, readPremiumLocked, () => false) && Boolean(session);
   const sections = SECTIONS.filter((s) => !s.signedIn || session);
   const active = sections.findIndex((s) => isCurrent(s.href, path));
 
@@ -64,6 +67,7 @@ export function AppChrome({ logo, children }: { logo: React.ReactNode; children:
                 <IntentLink key={s.href} href={s.href} aria-current={i === active ? "page" : undefined}
                   className={`press relative flex h-[38px] items-center gap-2.5 rounded-md px-2.5 text-body font-medium transition-colors duration-quick ${i === active ? "text-ink" : "text-muted hover:text-ink"}`}>
                   <Icon aria-hidden className="size-4" strokeWidth={1.75} />{s.label}
+                  {s.href === "/agent" && agentLocked && <Lock aria-label="Premium" className="ml-auto size-3.5 text-faint" strokeWidth={1.75} />}
                 </IntentLink>
               );
             })}
