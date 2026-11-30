@@ -194,6 +194,17 @@ def create_app(docs: bool = False) -> FastAPI:
     app.include_router(admin.router(get_db))
     edge.install(app)  # rate limits per visitor, then the cache for public data (edge.py)
 
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next):  # noqa: ANN001, ANN202
+        # API answers are JSON: never sniffed as HTML, never framed, no referrer sent on
+        # (security review L2). The pages get theirs from site/public/_headers.
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        if not request.url.path.startswith("/api/docs"):  # the local docs page runs scripts
+            response.headers.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
+        return response
+
     @app.exception_handler(Exception)
     async def report_errors(request: Request, exc: Exception) -> JSONResponse:
         # The API serves resumes, contacts and agent chats, and asyncpg errors can quote table,

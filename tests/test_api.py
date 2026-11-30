@@ -121,6 +121,14 @@ def test_docs_are_off_and_meta_hides_pipeline_errors(client):
     assert set(client.get("/api/meta").json()["last_run"]) == {"finished_at", "companies_ok", "jobs_new"}
 
 
+def test_api_answers_carry_security_headers(client):
+    # Security review L2.
+    for path in ("/api/meta", "/api/jobs/no-such-job"):
+        h = client.get(path).headers
+        assert h["x-content-type-options"] == "nosniff" and h["referrer-policy"] == "no-referrer"
+        assert "frame-ancestors 'none'" in h["content-security-policy"]
+
+
 def test_search_wildcards_are_literal(client):
     # Security review L9: "%" or "_" typed in the search box are characters, not wildcards.
     assert client.get("/api/jobs?q=%25").json()["jobs"] == []

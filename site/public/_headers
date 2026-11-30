@@ -9,3 +9,16 @@
   Cache-Control: public, max-age=31536000, immutable
 /resume/fonts/*
   Cache-Control: public, max-age=2592000
+
+# Every page (security review L2). Cloudflare merges these with the cache rules above.
+# - frame-ancestors / X-Frame-Options: no other site can frame Aventra (clickjacking).
+# - nosniff: a file is only ever run as the type it is served as.
+# - object-src and base-uri: no plugins, and no injected <base> can redirect relative links.
+# A full script CSP isn't set yet: Next's inline scripts, Supabase, Turnstile and the analytics
+# beacon each need listing, which is its own change with a browser test of every page.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
