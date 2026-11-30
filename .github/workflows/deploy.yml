@@ -80,6 +80,14 @@ jobs:
           # "on" once the job-text bucket is filled (docs/setup-job-text.md): the API then reads
           # descriptions from Supabase Storage first. Anything else keeps it on the jobs table.
           JOB_TEXT: ${{ vars.JOB_TEXT || 'off' }}
+          # Premium (api/src/billing.py). PREMIUM "on" locks the premium features; anything else keeps
+          # everything open. Plan ids are repo variables; the three keys are repo secrets.
+          PREMIUM: ${{ vars.PREMIUM || 'off' }}
+          RAZORPAY_PLAN_MONTHLY: ${{ vars.RAZORPAY_PLAN_MONTHLY }}
+          RAZORPAY_PLAN_QUARTERLY: ${{ vars.RAZORPAY_PLAN_QUARTERLY }}
+          RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
+          RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
+          RAZORPAY_WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
         run: |
           # The Hyperdrive id lives in a repo secret, not in wrangler.jsonc (security review I2).
           if [ -z "$HYPERDRIVE_ID" ]; then
@@ -88,12 +96,23 @@ jobs:
           fi
           sed -i "s/\"HYPERDRIVE_ID\"/\"$HYPERDRIVE_ID\"/" wrangler.jsonc
           grep -q "\"$HYPERDRIVE_ID\"" wrangler.jsonc
-          uv run pywrangler deploy --var "SUPABASE_URL:$SUPABASE_URL" --var "SUPABASE_PUBLISHABLE_KEY:$SUPABASE_PUBLISHABLE_KEY" --var "JOB_TEXT:$JOB_TEXT"
+          # Plan ids only once they exist: an empty --var could stop the deploy.
+          plans=()
+          for name in RAZORPAY_PLAN_MONTHLY RAZORPAY_PLAN_QUARTERLY; do
+            if [ -n "${!name}" ]; then plans+=(--var "$name:${!name}"); fi
+          done
+          uv run pywrangler deploy --var "SUPABASE_URL:$SUPABASE_URL" --var "SUPABASE_PUBLISHABLE_KEY:$SUPABASE_PUBLISHABLE_KEY" --var "JOB_TEXT:$JOB_TEXT" \
+            --var "PREMIUM:$PREMIUM" "${plans[@]}"
           # A Worker secret, never a var: copied from the repo secret on each deploy so a new Worker
           # (like the rename to aventra) gets it without a manual step.
           if [ -n "$GEMINI_API_KEY" ]; then
             printf '%s' "$GEMINI_API_KEY" | npx --yes "$WRANGLER" secret put GEMINI_API_KEY
           fi
+          for name in RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET; do
+            if [ -n "${!name}" ]; then
+              printf '%s' "${!name}" | npx --yes "$WRANGLER" secret put "$name"
+            fi
+          done
           if [ -n "$USAGE_HASH_KEY" ]; then
             printf '%s' "$USAGE_HASH_KEY" | npx --yes "$WRANGLER" secret put USAGE_HASH_KEY
           fi
