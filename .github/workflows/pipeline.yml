@@ -14,6 +14,7 @@ on:
 permissions:
   contents: read
   actions: write  # keep-alive step below
+  issues: write   # the failure alert below
 
 concurrency:
   group: pipeline
@@ -65,6 +66,39 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/pipeline.yml/enable"
+
+      # A failed run opens one "Pipeline failing" issue (later failures comment on it), so GitHub
+      # emails and pushes it; the next passing run closes it. Before this, a broken daily run
+      # went unnoticed for 3 days (2026-11-19 to 11-21).
+      - name: Alert on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh api "repos/$REPO/issues?state=open&per_page=100" \
+                 --jq '[.[] | select(.title == "Pipeline failing" and .user.login == "github-actions[bot]")][0].number // empty')
+          msg="The ${{ github.event_name }} run failed: $RUN_URL"
+          if [ -n "$open" ]; then
+            gh api "repos/$REPO/issues/$open/comments" -f body="$msg" --silent
+          else
+            gh api "repos/$REPO/issues" -f title="Pipeline failing" --silent \
+              -f body="$msg"$'\n\n'"Closed automatically by the next run that passes. Logs: open the run, then \"Fetch and classify\" or \"Publish to Supabase\"."
+          fi
+
+      - name: Clear the alert
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          for n in $(gh api "repos/$REPO/issues?state=open&per_page=100" \
+                     --jq '.[] | select(.title == "Pipeline failing" and .user.login == "github-actions[bot]") | .number'); do
+            gh api "repos/$REPO/issues/$n/comments" -f body="Passing again: $RUN_URL" --silent
+            gh api -X PATCH "repos/$REPO/issues/$n" -f state=closed -f state_reason=completed --silent
+          done
 
       - name: Run summary
         if: always()

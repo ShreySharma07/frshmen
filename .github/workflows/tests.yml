@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+# Read the repo, nothing else (security review L3).
+permissions:
+  contents: read
+
 jobs:
   pytest:
     runs-on: ubuntu-latest

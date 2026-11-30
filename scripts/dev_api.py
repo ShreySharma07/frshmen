@@ -27,7 +27,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
 
-    app = create_app()
+    app = create_app(docs=True)  # /api/docs locally; off in production
     if not args.dsn:
         parser.error("pass --dsn or set SUPABASE_DB_URL")
     app.state.dsn = args.dsn

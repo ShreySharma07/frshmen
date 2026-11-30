@@ -556,3 +556,95 @@ def test_delete_my_account_needs_a_signed_in_caller():
     assert denied(as_role("anon"), "SELECT delete_my_account()")
     with as_role("authenticated") as conn, pytest.raises(errors.InsufficientPrivilege):
         conn.execute("SELECT delete_my_account()")  # no user id in the token
+
+
+# --- Premium (db/postgres/0023_billing.sql; docs/strategy/premium/plan.md) ------------------
+
+def subscription(uid, status, ends_in_days=10, sub_id="sub_1"):
+    with psycopg.connect(PG, autocommit=True) as conn:
+        conn.execute("INSERT INTO subscriptions (user_id, razorpay_subscription_id, plan, status, current_end) "
+                     "VALUES (%s, %s, 'monthly', %s, now() + make_interval(days => %s))", (uid, sub_id, status, ends_in_days))
+
+
+@pytest.fixture
+def no_billing():
+    with psycopg.connect(PG, autocommit=True) as conn:
+        # test_delete_my_account... removes Alice's login for good; these tests need both people.
+        conn.execute("INSERT INTO auth.users (id) VALUES (%s), (%s) ON CONFLICT DO NOTHING", (ALICE, BOB))
+        conn.execute("DELETE FROM subscriptions; DELETE FROM premium_grants; DELETE FROM billing_events")
+    yield
+    with psycopg.connect(PG, autocommit=True) as conn:
+        conn.execute("DELETE FROM subscriptions; DELETE FROM premium_grants; DELETE FROM billing_events")
+
+
+def test_user_reads_only_their_own_subscription(no_billing):
+    subscription(BOB, "active")
+    assert rows(as_alice(), "SELECT id FROM subscriptions") == []
+    assert len(rows(as_role("authenticated", BOB), "SELECT id FROM subscriptions")) == 1
+    assert denied(as_role("anon"), "SELECT id FROM subscriptions")
+
+
+@pytest.mark.parametrize("sql", [
+    "INSERT INTO subscriptions (user_id, razorpay_subscription_id, plan, status) VALUES ('{me}', 'sub_x', 'monthly', 'active')",
+    "UPDATE subscriptions SET status = 'active', current_end = now() + interval '10 years'",
+    "DELETE FROM subscriptions",
+])
+def test_nobody_on_the_data_api_can_write_subscriptions(no_billing, sql):
+    # Premium is decided on the server; a person granting themselves a subscription row must fail.
+    subscription(ALICE, "halted")
+    assert denied(as_alice(), sql.format(me=ALICE))
+
+
+@pytest.mark.parametrize("role", ["anon", "authenticated"])
+@pytest.mark.parametrize("table", ["billing_events", "premium_grants"])
+def test_billing_events_and_grants_are_invisible_to_the_data_api(no_billing, role, table):
+    ctx = (lambda: as_role(role, ALICE if role == "authenticated" else None))
+    assert denied(ctx(), f"SELECT * FROM {table}")
+    assert denied(ctx(), f"DELETE FROM {table}")
+
+
+@pytest.mark.parametrize("status,ends_in_days,premium", [
+    ("created", 10, False),        # checkout never finished
+    ("authenticated", 10, True),
+    ("active", 10, True),
+    ("pending", 10, True),         # renewal failing: until the end of the paid period, no grace days
+    ("pending", -1, False),
+    ("cancelled", 10, True),       # cancelled: keeps the period paid for
+    ("cancelled", -1, False),
+    ("halted", 10, False),
+    ("completed", 10, False),
+    ("expired", 10, False),
+])
+def test_is_premium_follows_the_plan_table(no_billing, status, ends_in_days, premium):
+    subscription(ALICE, status, ends_in_days)
+    with psycopg.connect(PG) as conn:
+        assert conn.execute("SELECT is_premium(%s)", (ALICE,)).fetchone()[0] is premium
+
+
+def test_an_unexpired_grant_makes_premium(no_billing):
+    with psycopg.connect(PG, autocommit=True) as conn:
+        conn.execute("INSERT INTO premium_grants (user_id, until, reason) VALUES (%s, now() + interval '1 day', 'beta')", (ALICE,))
+        conn.execute("INSERT INTO premium_grants (user_id, until, reason) VALUES (%s, now() - interval '1 day', 'old')", (BOB,))
+        assert conn.execute("SELECT is_premium(%s), is_premium(%s)", (ALICE, BOB)).fetchone() == (True, False)
+
+
+@pytest.mark.parametrize("role", ["anon", "authenticated"])
+def test_is_premium_is_not_callable_from_the_data_api(role):
+    assert denied(as_role(role, ALICE if role == "authenticated" else None), "SELECT is_premium(%s)", (ALICE,))
+
+
+@pytest.mark.parametrize("status,refused", [("active", True), ("pending", True), ("authenticated", True),
+                                            ("cancelled", False), ("halted", False)])
+def test_account_with_a_live_subscription_cannot_be_deleted(no_billing, status, refused):
+    # Edge case 17: cancel on Razorpay first, or they keep being charged for an account that's gone.
+    subscription(ALICE, status)
+    with as_alice() as conn:
+        if refused:
+            with pytest.raises(errors.RaiseException, match="cancel Premium"):
+                conn.execute("SELECT delete_my_account()")
+        else:
+            conn.execute("SELECT delete_my_account()")
+            conn.commit()
+    if not refused:
+        with psycopg.connect(PG) as conn:  # the fixture puts Alice back for the next test
+            assert conn.execute("SELECT count(*) FROM auth.users WHERE id = %s", (ALICE,)).fetchone() == (0,)

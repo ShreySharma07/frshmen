@@ -115,6 +115,27 @@ def test_search_and_company_filter(client):
     assert {j["company"] for j in client.get("/api/jobs?company=CRED").json()["jobs"]} == {"CRED"}
 
 
+def test_docs_are_off_and_meta_hides_pipeline_errors(client):
+    # Security review L5: no route map in production, and no board error text in /api/meta.
+    assert client.get("/api/docs").status_code == 404 and client.get("/api/openapi.json").status_code == 404
+    assert set(client.get("/api/meta").json()["last_run"]) == {"finished_at", "companies_ok", "jobs_new"}
+
+
+def test_api_answers_carry_security_headers(client):
+    # Security review L2.
+    for path in ("/api/meta", "/api/jobs/no-such-job"):
+        h = client.get(path).headers
+        assert h["x-content-type-options"] == "nosniff" and h["referrer-policy"] == "no-referrer"
+        assert "frame-ancestors 'none'" in h["content-security-policy"]
+
+
+def test_search_wildcards_are_literal(client):
+    # Security review L9: "%" or "_" typed in the search box are characters, not wildcards.
+    assert client.get("/api/jobs?q=%25").json()["jobs"] == []
+    assert client.get("/api/jobs?q=_").json()["jobs"] == []
+    assert client.get("/api/jobs?q=pine_one").json()["jobs"] == []
+
+
 def test_detail_has_description_and_parsed_evidence(client):
     job = client.get("/api/jobs/greenhouse:humeai:4775962008").json()
     assert job["level"] == "experienced" and "2+ years" in job["description_text"]

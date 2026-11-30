@@ -1,0 +1,5 @@
+# Direct dependencies, as ranges. requirements.txt is compiled from this file with exact
+# versions and hashes (security review L6). To change a dependency, edit this file, then run the
+# command at the top of requirements.txt.
+pyyaml>=6
+psycopg[binary]>=3.2

@@ -11,8 +11,10 @@
   "vars": { "FIT_CHECK": "on" },
   // Supabase Postgres through Hyperdrive's connection pool (M3). The password lives in the
   // Hyperdrive config on Cloudflare, not here; the ID alone grants nothing.
+  // The id is not kept in the repo (rule of 2026-11-14, security review I2): deploy.yml swaps
+  // "HYPERDRIVE_ID" for the repo secret of the same name before deploying.
   "hyperdrive": [
-    { "binding": "HYPERDRIVE", "id": "57f743f973844bb2b339af1278604312" }
+    { "binding": "HYPERDRIVE", "id": "HYPERDRIVE_ID" }
   ],
   // Per-visitor limits in front of the API (api/src/edge.py; docs/decisions.md, 2026-11-18, M2).
   // Counted per IP in each Cloudflare location; period must be 10 or 60 seconds. The namespace ids

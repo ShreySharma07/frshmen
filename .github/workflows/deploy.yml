@@ -16,13 +16,16 @@ concurrency:
   group: deploy
   cancel-in-progress: false
 
+# Read the repo, nothing else (security review L3).
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    # The Cloudflare token is not job-wide: `npm ci` runs third-party install scripts, so it is
+    # given to the deploy step only (security review L3).
     steps:
       - uses: actions/checkout@v4
 
@@ -61,6 +64,11 @@ jobs:
       - name: Deploy Worker
         working-directory: api
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HYPERDRIVE_ID: ${{ secrets.HYPERDRIVE_ID }}
+          # An exact wrangler for the secret uploads, not whatever is latest (security review L3).
+          WRANGLER: wrangler@4.162.0
           # The API checks sign-ins with Supabase (api/src/auth.py) and runs fit checks with Gemini
           # (api/src/fit.py, on through FIT_CHECK in wrangler.jsonc).
           SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
@@ -72,13 +80,39 @@ jobs:
           # "on" once the job-text bucket is filled (docs/setup-job-text.md): the API then reads
           # descriptions from Supabase Storage first. Anything else keeps it on the jobs table.
           JOB_TEXT: ${{ vars.JOB_TEXT || 'off' }}
+          # Premium (api/src/billing.py). PREMIUM "on" locks the premium features; anything else keeps
+          # everything open. Plan ids are repo variables; the three keys are repo secrets.
+          PREMIUM: ${{ vars.PREMIUM || 'off' }}
+          RAZORPAY_PLAN_MONTHLY: ${{ vars.RAZORPAY_PLAN_MONTHLY }}
+          RAZORPAY_PLAN_QUARTERLY: ${{ vars.RAZORPAY_PLAN_QUARTERLY }}
+          RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
+          RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
+          RAZORPAY_WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
         run: |
-          uv run pywrangler deploy --var "SUPABASE_URL:$SUPABASE_URL" --var "SUPABASE_PUBLISHABLE_KEY:$SUPABASE_PUBLISHABLE_KEY" --var "JOB_TEXT:$JOB_TEXT"
+          # The Hyperdrive id lives in a repo secret, not in wrangler.jsonc (security review I2).
+          if [ -z "$HYPERDRIVE_ID" ]; then
+            echo "::error::Repo secret HYPERDRIVE_ID is missing (Cloudflare > Hyperdrive > your config's ID)."
+            exit 1
+          fi
+          sed -i "s/\"HYPERDRIVE_ID\"/\"$HYPERDRIVE_ID\"/" wrangler.jsonc
+          grep -q "\"$HYPERDRIVE_ID\"" wrangler.jsonc
+          # Plan ids only once they exist: an empty --var could stop the deploy.
+          plans=()
+          for name in RAZORPAY_PLAN_MONTHLY RAZORPAY_PLAN_QUARTERLY; do
+            if [ -n "${!name}" ]; then plans+=(--var "$name:${!name}"); fi
+          done
+          uv run pywrangler deploy --var "SUPABASE_URL:$SUPABASE_URL" --var "SUPABASE_PUBLISHABLE_KEY:$SUPABASE_PUBLISHABLE_KEY" --var "JOB_TEXT:$JOB_TEXT" \
+            --var "PREMIUM:$PREMIUM" "${plans[@]}"
           # A Worker secret, never a var: copied from the repo secret on each deploy so a new Worker
           # (like the rename to aventra) gets it without a manual step.
           if [ -n "$GEMINI_API_KEY" ]; then
-            printf '%s' "$GEMINI_API_KEY" | npx --yes wrangler secret put GEMINI_API_KEY
+            printf '%s' "$GEMINI_API_KEY" | npx --yes "$WRANGLER" secret put GEMINI_API_KEY
           fi
+          for name in RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET; do
+            if [ -n "${!name}" ]; then
+              printf '%s' "${!name}" | npx --yes "$WRANGLER" secret put "$name"
+            fi
+          done
           if [ -n "$USAGE_HASH_KEY" ]; then
-            printf '%s' "$USAGE_HASH_KEY" | npx --yes wrangler secret put USAGE_HASH_KEY
+            printf '%s' "$USAGE_HASH_KEY" | npx --yes "$WRANGLER" secret put USAGE_HASH_KEY
           fi
