@@ -161,3 +161,54 @@ def test_only_admins_touch_contacts(admin_client):
     assert admin_client.get("/api/admin/contacts", headers=student).status_code == 403
     assert admin_client.post("/api/admin/contacts/import", headers=student,
                              json={"kind": "hr", "source": "x", "csv": HR_CSV}).status_code == 403
+
+
+
+# --- Premium (api/src/admin.py; docs/strategy/premium/plan.md, step 5) ----------------------
+
+def _emails():
+    # Supabase's auth.users has an email column; the test stub's doesn't, so add it here.
+    with psycopg.connect(PG, autocommit=True) as conn:
+        conn.execute("ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email text")
+        conn.execute("UPDATE auth.users SET email = 'asha@example.com' WHERE id = %s", (STUDENT,))
+
+
+def test_admin_grants_and_ends_premium(admin_client):
+    _emails()
+    res = admin_client.post("/api/admin/premium/grants", headers=bearer("admin-token"),
+                            json={"email": "ASHA@example.com", "days": 30, "reason": "beta tester"})
+    assert res.status_code == 201
+    with psycopg.connect(PG) as conn:
+        assert conn.execute("SELECT is_premium(%s)", (STUDENT,)).fetchone() == (True,)
+    overview = admin_client.get("/api/admin/premium", headers=bearer("admin-token")).json()
+    assert overview["active"] == 0 and [g["email"] for g in overview["grants"]] == ["asha@example.com"]
+    gid = res.json()["id"]
+    assert admin_client.post(f"/api/admin/premium/grants/{gid}/end", headers=bearer("admin-token")).json() == {"ended": True}
+    with psycopg.connect(PG) as conn:
+        assert conn.execute("SELECT is_premium(%s)", (STUDENT,)).fetchone() == (False,)
+
+
+def test_premium_counts_paying_people_and_this_months_charges(admin_client):
+    _emails()
+    with psycopg.connect(PG, autocommit=True) as conn:
+        conn.execute("INSERT INTO subscriptions (user_id, razorpay_subscription_id, plan, status, current_end) "
+                     "VALUES (%s, 'sub_1', 'monthly', 'active', now() + interval '20 days')", (STUDENT,))
+        conn.execute("INSERT INTO billing_events (event_id, type, payload) VALUES ('evt_1', 'subscription.charged', %s)",
+                     ('{"payload": {"payment": {"entity": {"amount": 9900}}}}',))
+    body = admin_client.get("/api/admin/premium", headers=bearer("admin-token")).json()
+    assert body["active"] == 1 and body["by_plan"] == {"monthly": 1} and body["this_month"] == {"charges": 1, "rupees": 99}
+
+
+def test_only_admins_see_or_grant_premium(admin_client):
+    _emails()
+    assert admin_client.get("/api/admin/premium", headers=bearer("student-token")).status_code == 403
+    res = admin_client.post("/api/admin/premium/grants", headers=bearer("student-token"),
+                            json={"email": "asha@example.com", "days": 30, "reason": "me"})
+    assert res.status_code == 403
+
+
+def test_grant_for_an_unknown_email_is_404(admin_client):
+    _emails()
+    res = admin_client.post("/api/admin/premium/grants", headers=bearer("admin-token"),
+                            json={"email": "nobody@example.com", "days": 30, "reason": "beta"})
+    assert res.status_code == 404
