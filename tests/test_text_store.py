@@ -3,6 +3,7 @@ against a stand-in for Storage's REST API, the API's read with its fallback, and
 PG_TEST_URL) the publish, backfill and measuring paths."""
 
 import asyncio
+import http.client
 import json
 import os
 from datetime import datetime, timezone
@@ -44,8 +45,8 @@ class FakeStorage:
         return 200, b"[]"
 
 
-def store_on(fake):
-    return text_store.TextStore(BASE, "secret", send=fake)
+def store_on(fake, sleeps=None):
+    return text_store.TextStore(BASE, "secret", send=fake, sleep=(sleeps.append if sleeps is not None else lambda _: None))
 
 
 def test_key_is_stable_url_safe_and_distinct():
@@ -69,6 +70,55 @@ def test_store_round_trip_skips_empty_text_upserts_and_deletes():
 def test_a_failed_upload_raises_instead_of_passing_silently():
     with pytest.raises(RuntimeError, match="a:1"):
         store_on(FakeStorage(fail_on=job_text.key("a:1"))).put_many([("a:1", "x")])
+
+
+class Flaky:
+    """Answers each request with the next outcome in turn: an exception to raise, or (status, body)."""
+
+    def __init__(self, *outcomes):
+        self.outcomes = list(outcomes)
+        self.calls = 0
+
+    def __call__(self, method, url, headers, body):
+        self.calls += 1
+        out = self.outcomes.pop(0)
+        if isinstance(out, Exception):
+            raise out
+        return out
+
+
+def test_upload_is_retried_after_a_dropped_connection():
+    # The 2026-12-01 failure: Storage closed one connection without answering.
+    fake = Flaky(http.client.RemoteDisconnected("Remote end closed connection without response"), (200, b"{}"))
+    sleeps = []
+    assert store_on(fake, sleeps).put_many([("a:1", "x")]) == 1
+    assert fake.calls == 2 and sleeps == [1.0]
+
+
+def test_upload_is_retried_after_a_server_error_and_a_rate_limit():
+    fake = Flaky((503, b"busy"), (429, b"slow down"), (200, b"{}"))
+    sleeps = []
+    store_on(fake, sleeps).put("a:1", "x")
+    assert fake.calls == 3 and sleeps == [1.0, 2.0]
+
+
+def test_retries_give_up_and_the_failure_still_stops_the_run():
+    drops = Flaky(*[ConnectionResetError("reset")] * 4)
+    with pytest.raises(ConnectionResetError):
+        store_on(drops).put("a:1", "x")
+    assert drops.calls == 1 + text_store.RETRIES
+
+    down = Flaky(*[(500, b"storage is down")] * 4)
+    with pytest.raises(RuntimeError, match="a:1"):
+        store_on(down).put("a:1", "x")
+    assert down.calls == 1 + text_store.RETRIES
+
+
+def test_a_missing_object_is_not_retried():
+    fake = Flaky((400, b'{"error":"not_found"}'))
+    sleeps = []
+    assert store_on(fake, sleeps).get("a:1") is None
+    assert fake.calls == 1 and sleeps == []
 
 
 def test_from_env_is_off_when_unset_and_stops_when_half_set():

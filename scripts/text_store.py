@@ -12,9 +12,11 @@ off, so the pipeline runs as before until it is set up.
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -27,6 +29,12 @@ from job_text import BUCKET, key  # noqa: E402
 ENV = ("SUPABASE_URL", "SUPABASE_SECRET_KEY")
 WORKERS = 8  # uploads in parallel, all to our own project
 TIMEOUT = 30
+# Storage sometimes drops a connection or answers 5xx under load; one such blip in hundreds of
+# uploads used to fail the whole publish (2026-12-01). Every request here is safe to repeat:
+# uploads are upserts, deletes are by name, reads change nothing.
+RETRIES = 3
+RETRY_STATUSES = (429, 500, 502, 503, 504)
+DROPPED = (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError)
 # (method, url, headers, body) -> (status, body). Tests pass a fake; `send` below is the real one.
 Send = Callable[[str, str, dict[str, str], bytes | None], tuple[int, bytes]]
 
@@ -41,10 +49,30 @@ def send(method: str, url: str, headers: dict[str, str], body: bytes | None) -> 
 
 
 class TextStore:
-    def __init__(self, base_url: str, secret: str, send: Send = send):
+    def __init__(self, base_url: str, secret: str, send: Send = send,
+                 sleep: Callable[[float], None] = time.sleep):
         self.objects = f"{base_url.rstrip('/')}/storage/v1/object/{BUCKET}"
         self.auth = {"apikey": secret, "Authorization": f"Bearer {secret}"}
-        self.send = send
+        self._send = send
+        self.sleep = sleep
+
+    def send(self, method: str, url: str, headers: dict[str, str], body: bytes | None) -> tuple[int, bytes]:
+        """One request, tried again after a dropped connection or a 429/5xx (waits 1, 2, 4 s).
+        After the last try a dropped connection raises and a bad status is returned as is."""
+        for attempt in range(RETRIES + 1):
+            try:
+                status, answer = self._send(method, url, headers, body)
+            except DROPPED as e:
+                if attempt == RETRIES:
+                    raise
+                reason = repr(e)
+            else:
+                if status not in RETRY_STATUSES or attempt == RETRIES:
+                    return status, answer
+                reason = f"HTTP {status}"
+            print(f"  job-text store: {method} failed ({reason}); retrying", file=sys.stderr, flush=True)
+            self.sleep(2.0 ** attempt)
+        raise AssertionError("unreachable")
 
     def put(self, job_id: str, text: str) -> None:
         # x-upsert: writing a job again replaces its text instead of failing as a duplicate.
