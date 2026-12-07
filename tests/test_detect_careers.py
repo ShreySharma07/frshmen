@@ -178,6 +178,9 @@ def test_newly_seen_systems_are_recorded():
     cases = {
         '<a href="https://jobs.gem.com/promptql/am9icG9zdDqu29Ys">Apply</a>': ("gem", "promptql", True),
         '<a href="https://ats.rippling.com/acme/jobs">Jobs</a>': ("rippling", "acme", True),
+        # A locale before the board (Saturn, 2026-11-30, was saved as slug "en-").
+        '<a href="https://ats.rippling.com/en-GB/saturn/jobs">Jobs</a>': ("rippling", "saturn", True),
+        '<a href="https://ats.rippling.com/en/acme/jobs">Jobs</a>': ("rippling", "acme", True),
         '<a href="https://app.dover.com/apply/acme/1234">Apply</a>': ("dover", None, False),
         '<a href="https://www.ycombinator.com/companies/acme/jobs">Jobs</a>': ("yc_jobs", "acme", True),
     }

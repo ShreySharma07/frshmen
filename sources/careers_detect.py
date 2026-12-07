@@ -64,7 +64,8 @@ SUPPORTED: list[tuple[str, re.Pattern[str], Slug]] = [
     ("keka", re.compile(r"\b([a-z0-9-]+)\.keka\.com/careers"), lambda m: m[1]),
     ("zoho_recruit", re.compile(r"\b([a-z0-9-]+\.zohorecruit\.(?:in|com))\b"), lambda m: m[1]),
     ("gem", re.compile(r"\bjobs\.gem\.com/([a-z0-9-]+)"), lambda m: m[1]),
-    ("rippling", re.compile(r"\bats\.rippling\.com/([a-z0-9-]+)"), lambda m: m[1]),
+    # An optional locale first: ats.rippling.com/en-GB/saturn/jobs (it was read as slug "en-").
+    ("rippling", re.compile(r"\bats\.rippling\.com/(?:[a-z]{2}(?:-[A-Za-z]{2})?/)?([a-z0-9][a-z0-9-]*)(?=/|\b)"), lambda m: m[1]),
     ("jazzhr", re.compile(r"\b([a-z0-9-]+)\.applytojob\.com"), lambda m: m[1]),
     ("teamtailor", re.compile(r"\b((?!app\.|www\.)[a-z0-9-]+\.teamtailor\.com)\b"), lambda m: m[1]),
     ("yc_jobs", re.compile(r"\bycombinator\.com/companies/([a-z0-9-]+)/jobs"), lambda m: m[1]),
