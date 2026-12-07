@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT))  # so `sources` imports when run as a plain script
 import yaml  # noqa: E402
 
 from sources import ADAPTERS  # noqa: E402
+from sources.careers_detect import first_address, registrable  # noqa: E402
 from sources.http import FetchError, HttpClient  # noqa: E402
 
 COMPANIES = ROOT / "config" / "companies.yaml"
@@ -147,20 +148,6 @@ GENERIC_NAME_WORDS = {"inc", "llc", "ltd", "limited", "pvt", "private", "corp", 
 # What startups add to a name to get a free domain: getacme.com, acmehq.com, acmelabs.ai.
 DOMAIN_PREFIXES = ("get", "try", "use", "join", "hey", "with", "go")
 DOMAIN_SUFFIXES = ("technologies", "foundation", "labs", "lab", "tech", "app", "inc", "hq", "ai")
-
-
-def registrable(host: str) -> str:
-    """'careers.acme.co.in' -> 'acme.co.in': enough to tell our site from someone else's."""
-    parts = host.lower().split(":")[0].split(".")
-    if len(parts) >= 3 and parts[-2] in {"co", "com", "org", "net", "ac", "gov"} and len(parts[-1]) == 2:
-        return ".".join(parts[-3:])
-    return ".".join(parts[-2:])
-
-
-def first_address(website: str) -> str:
-    """The first address in a `website` value: yc-oss sometimes lists two ('acme.io, https://acme.app')."""
-    parts = re.split(r"[\s,;]+", website.strip())
-    return parts[0] if parts else ""
 
 
 def website_domain(company: dict[str, Any]) -> str | None:
