@@ -69,7 +69,7 @@ export const categoryLabel = (keys: string) => keys.split(",").map((k) => CATEGO
 export const ATS: Record<string, string> = { ashby: "Ashby", greenhouse: "Greenhouse", lever: "Lever", workday: "Workday", keka: "Keka",
   workable: "Workable", smartrecruiters: "SmartRecruiters", eightfold: "Eightfold", oracle: "Oracle Recruiting", careersite: "Careers site",
   gem: "Gem", rippling: "Rippling", teamtailor: "Teamtailor", jazzhr: "JazzHR", yc_jobs: "Y Combinator",
-  himalayas: "Himalayas", jobicy: "Jobicy" };
+  himalayas: "Himalayas", jobicy: "Jobicy", hn: "Hacker News", hn_careers: "Company site" };
 
 /** Job boards list other companies' jobs; Apply opens the board's page, so the button names the board
  * (and Himalayas' terms ask for a visible link back to it). Mirrors BOARD in sources/. */
