@@ -4,6 +4,33 @@ Newest first. Each entry: date, options considered, choice, why.
 
 ---
 
+## 2026-12-07 — HN companies' own careers pages, every role in discovery, Rippling fixed
+- **Measured (December 2026 thread):** 169 job posts. 26 link a board we read directly (weekly
+  discovery handles those); **109 link the company's own site or careers page**, which nothing
+  followed: each showed only as its one HN post. 15 link YC, Notion, Docs, LinkedIn or others;
+  19 have no link.
+- **How to read those 109, options:** (a) feed them to careers detection, which adds the board to
+  `config/companies.yaml` within a week · (b) read each careers page directly in the pipeline.
+  **Choice (Shrey):** (b).
+- **How (`sources/hn_careers.py`, daily, a board):** for each post with its own link, the
+  detection moved to `sources/careers_detect.py` (shared with `scripts/detect_careers.py`) first
+  looks for a hiring system behind it (redirects such as grnh.se, embedded boards); if found, that
+  system's adapter reads its official API. Otherwise the page's same-site job links
+  (`/job/<slug>`, `/careers/<role>`...) are read, each kept only with schema.org job data or a
+  heading and 400+ characters of text. robots.txt is checked for every page; at most 15 job pages
+  a company; job pages are cached for 7 days; never LinkedIn, Indeed or Glassdoor. A company found
+  this way replaces its own HN post (`SUPERSEDES`), and gives way to companies we read directly.
+  CLAUDE.md calls HTML scraping the last resort: it is used only when no board or API was found.
+- **Discovery (Shrey):** every company with a live board and **any** open job is added (before:
+  only boards with a target-role title; the board now shows all roles and profiles filter), and
+  whatever qualifies goes into that week's PR (before: nothing below 10; 8 qualified on
+  2026-12-07 and none were added).
+- **Rippling:** one company used it (Saturn) and its slug was saved as `en-`: Rippling links can
+  carry a locale (`ats.rippling.com/en-GB/saturn/jobs`). The pattern now skips it; Saturn's slug is
+  `saturn` (5 jobs on 2026-12-07).
+- **Watch:** more companies means more stored jobs (241.5 MB of 500 MB at the last measurement);
+  the daily `measure-storage` alarm fails at 80%.
+
 ## 2026-11-30 — Premium built (Razorpay subscriptions), switched off until launch
 - **What exists:** migration `0023` (subscriptions, billing_events, premium_grants, `is_premium`),
   `api/src/billing.py` (`/api/billing/subscribe|verify|cancel|me|webhook`), the gates (agent and
