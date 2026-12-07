@@ -6,10 +6,11 @@ Two sources (see docs/decisions.md):
 - Hacker News "Who is hiring?": board links (Greenhouse, Lever, Ashby, Workable,
   SmartRecruiters, Workday) inside the last two monthly threads' posts.
 
-Each candidate's board is probed live, and only boards with at least one open title that
-names a target role (by the same title rules as extract/role.py) are kept. The run is stateless: rejects are simply found and
-dropped again next time. Nothing is written until at least MIN_BATCH companies qualify,
-so the weekly workflow opens one PR per 10-20 companies instead of a trickle.
+Each candidate's board is probed live, and every board with at least one open job is kept,
+whatever its roles (2026-12-07; before, only target roles). The run is stateless: rejects are
+simply found and dropped again next time. Whatever qualifies goes into that week's PR.
+
+HN posts that link a company's own careers page are read every day by sources/hn_careers.py.
 
 Run: python scripts/discover_companies.py [--min N] [--max N] [--dry-run] [--pr-body FILE]
 Exit 0 always on success; prints "ready=true|false" (also to $GITHUB_OUTPUT).
@@ -36,11 +37,9 @@ import import_yc  # noqa: E402
 from verify_companies import AI_TITLE, find_board, format_line  # noqa: E402
 from sources import hn  # noqa: E402
 from sources.http import FetchError, HttpClient  # noqa: E402
-from extract.profile import load_profile  # noqa: E402
-from extract.role import match_role  # noqa: E402
 
 COMPANIES = ROOT / "config" / "companies.yaml"
-MIN_BATCH = 10
+MIN_BATCH = 1  # whatever qualifies goes in that week's PR (Shrey, 2026-12-07); it was 10
 MAX_BATCH = 20
 # Bounds one run's probing (each candidate is a few requests, paced per host).
 MAX_CANDIDATES = 200
@@ -62,14 +61,6 @@ _NOT_A_SLUG = {"embed", "j", "api", "jobs", "job", "v1", "en", "careers", "searc
 
 def norm(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", name.lower())
-
-
-def title_fits(title: str) -> bool:
-    """Does a title alone name a target role? Families that need the description to
-    confirm (Python backend, Android stack) count; plain "Software Engineer" doesn't,
-    or every tech company would qualify."""
-    m = match_role(title, "", load_profile())
-    return m.is_target or m.family in {"backend", "mobile"}
 
 
 def pretty_slug(slug: str) -> str:
@@ -127,13 +118,14 @@ def dedupe(candidates: Iterable[dict[str, Any]], existing: list[dict[str, Any]])
 
 
 def qualify(http: HttpClient, candidate: dict[str, Any], today: str) -> dict[str, Any] | None:
-    """The candidate as a verified companies.yaml entry, or None if its board has no target roles."""
+    """The candidate as a verified companies.yaml entry, or None if its board has no open job.
+    Any role counts (Shrey, 2026-12-07): the board shows every role, and profiles filter it."""
     try:
         board = find_board(http.get_json, candidate, http)
     except FetchError as e:
         print(f"  {candidate['name']}: no answer ({e})", file=sys.stderr, flush=True)
         return None
-    if board is None or not any(title_fits(t) for t in board.titles):
+    if board is None or not board.titles:
         return None
     return dict(candidate, ats=board.ats, slug=board.slug, verified=True, jobs=len(board.titles),
                 ai_jobs=sum(bool(AI_TITLE.search(t)) for t in board.titles), checked=today)
@@ -155,7 +147,7 @@ def pr_body(entries: list[dict[str, Any]]) -> str:
             for e in entries]
     return "\n".join([
         f"Adds {len(entries)} companies found by `scripts/discover_companies.py`. Each board was probed "
-        "live and has at least one open title that could be a target role.",
+        "live and has at least one open job.",
         "",
         "Check that each board belongs to the company named (a slug can hit a namesake), then merge. "
         "Delete any line you don't want.",
