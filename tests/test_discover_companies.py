@@ -42,9 +42,11 @@ def test_dedupe_drops_known_names_boards_and_repeats():
     assert [c["name"] for c in dc.dedupe(cands, existing)] == ["New Co"]
 
 
-def test_qualify_keeps_only_boards_with_target_titles(monkeypatch):
+def test_qualify_keeps_any_live_board_with_an_open_job(monkeypatch):
+    # Decision 2026-12-07 (Shrey): every role, not only target ones; profiles filter what each person sees.
     boards = {"good": Board("lever", "good", ["Sales Lead", "ML Engineer"]),
               "sales": Board("lever", "sales", ["Account Executive"]),
+              "empty": Board("lever", "empty", []),
               "none": None}
     monkeypatch.setattr(dc, "find_board", lambda get, c, http: boards[c["slug"]])
     http = type("Http", (), {"get_json": None})()
@@ -55,8 +57,13 @@ def test_qualify_keeps_only_boards_with_target_titles(monkeypatch):
     good = dc.qualify(http, cand("good"), "2026-10-07")
     assert good == {"name": "good", "category": "hn", "hq": "global", "ats": "lever", "slug": "good",
                     "verified": True, "jobs": 2, "ai_jobs": 1, "checked": "2026-10-07"}
-    assert dc.qualify(http, cand("sales"), "2026-10-07") is None
+    assert dc.qualify(http, cand("sales"), "2026-10-07")["jobs"] == 1
+    assert dc.qualify(http, cand("empty"), "2026-10-07") is None
     assert dc.qualify(http, cand("none"), "2026-10-07") is None
+
+
+def test_one_qualifying_company_is_enough_for_a_batch():
+    assert dc.MIN_BATCH == 1
 
 
 def test_pick_and_append_section_round_trip():
@@ -75,15 +82,6 @@ def test_yc_candidates_leave_verification_to_the_probe():
     data = [{"name": "Neo", "slug": "neo", "tags": ["AI"], "batch": "Fall 2026", "team_size": 12,
              "regions": ["India"], "status": "Active", "isHiring": True}]
     assert dc.yc_candidates(data, []) == [{"name": "Neo", "category": "yc", "hq": "in", "ats": "ashby", "slug": "neo"}]
-
-
-def test_title_fits_uses_the_role_title_rules():
-    assert dc.title_fits("Machine Learning Engineer")
-    assert dc.title_fits("Android Developer")
-    assert dc.title_fits("Backend Engineer (Python)")
-    assert not dc.title_fits("Software Engineer")  # needs a description to qualify
-    assert not dc.title_fits("Propulsion Engineer")
-    assert not dc.title_fits("Account Executive")
 
 
 def test_hn_header_name_falls_back_to_the_board_slug():

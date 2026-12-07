@@ -142,6 +142,18 @@ def keep_still_open(http: HttpClient, boards: list[Company], fetched: set[str], 
     return keep, unchecked
 
 
+def drop_superseded(jobs: list[Job]) -> tuple[list[Job], int]:
+    """A source can stand in for another's coarser copy of the same company (sources/hn_careers.py
+    SUPERSEDES "hn"): when it found a company's own openings, that company's single HN post goes."""
+    found: dict[str, set[str]] = {}
+    for j in jobs:
+        weaker = getattr(ADAPTERS.get(j.source), "SUPERSEDES", None)
+        if weaker:
+            found.setdefault(weaker, set()).add(company_key(j.company))
+    kept = [j for j in jobs if company_key(j.company) not in found.get(j.source, set())]
+    return kept, len(jobs) - len(kept)
+
+
 def board_leads(records: list[dict], path: Path = COMPANIES) -> list[dict]:
     """Companies seen on a job board with a target-role job, and not in our list at all: leads to
     add and read directly (the discovery half of option C)."""
@@ -233,6 +245,7 @@ def main() -> int:
     listed = load_companies()
     fetched_ids = {j.id for j in jobs}
     jobs, covered = drop_covered(jobs, listed)
+    jobs, superseded = drop_superseded(jobs)
     keep_open, unchecked = keep_still_open(
         http, [c for c in companies if c.name in per_company], fetched_ids,
         {company_key(c.name) for c in listed if not is_board(c.ats)}, os.environ.get("SUPABASE_DB_URL"))
@@ -270,7 +283,8 @@ def main() -> int:
 
     # Run summary (skills.md §7): fetched, kept, per-source errors.
     print(f"\nCompanies: {len(companies)} ok={len(per_company)} failed={len(errors)}")
-    print(f"Jobs: fetched={len(jobs) + covered} after_dedupe={len(unique)} -> {args.out}")
+    print(f"Jobs: fetched={len(jobs) + covered + superseded} after_dedupe={len(unique)} -> {args.out}")
+    print(f"HN: {superseded} posts replaced by their company's own listings (sources/hn_careers.py)")
     print(f"Job boards: dropped {covered} jobs from companies read directly; "
           f"{len(payload['board_leads'])} new companies with target-role jobs (board_leads)")
     # How much the India screen hides today: the size of "every country" for these boards
