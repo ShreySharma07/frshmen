@@ -1,6 +1,6 @@
 # Careers-system detection
 
-550 companies read; 125 now have a readable board. Systems found: not found 354, yc_jobs 39, careersite 33, darwinbox 23, ashby 20, workday 15, keka 11, oracle 8, gem 7, linkedin_only 5, greenhouse 5, zoho_recruit 5, on another company's site 3, workable 3, jazzhr 2, taleo 2, icims 2, rippling 2, dover 2, same board as ServiceNow 1, same board as Workday 1, same board as Cognition 1, blocked 1, teamtailor 1, lever 1, job listing on weekday.works 1, same board as Fi Money 1, successfactors 1.
+552 companies read; 130 now have a readable board. Systems found: not found 351, yc_jobs 39, careersite 34, darwinbox 23, ashby 21, workday 15, keka 11, oracle 8, gem 7, linkedin_only 5, greenhouse 5, zoho_recruit 5, on another company's site 3, taleo 3, workable 3, jazzhr 2, icims 2, board 2, rippling 2, dover 2, same board as ServiceNow 1, same board as Workday 1, same board as Cognition 1, blocked 1, teamtailor 1, lever 1, job listing on weekday.works 1, same board as Fi Money 1, successfactors 1.
 
 | Company | Website | Careers system | Board readable |
 |---|---|---|---|
@@ -20,7 +20,7 @@
 | H2O.ai | h2o.ai | jazzhr: https://h2o.ai/company/careers | yes |
 | Hebbia | hebbia.com | ashby: https://www.hebbia.com/careers/ | yes |
 | Jina AI | jina.ai | not found (6 pages read) |  |
-| Hippocratic AI | hippocraticai.com | not found (6 pages read) |  |
+| Hippocratic AI | hippocraticai.com | ashby: https://hippocraticai.com/careers/ | yes |
 | Captions | captions.ai | ashby: https://captions.ai | yes |
 | Moveworks | moveworks.com | same board as ServiceNow (acquired?): https://www.moveworks.com/us/en/company/careers |  |
 | Grammarly | grammarly.com | not found (6 pages read) |  |
@@ -76,7 +76,7 @@
 | Kobalt Labs | www.kobaltlabs.com | ashby: https://www.kobaltlabs.com/ | yes |
 | Outerport | outerport.com | not found (6 pages read) |  |
 | Vellum | www.vellum.ai | ashby: https://www.vellum.ai/ |  |
-| Humanloop | humanloop.com | not found (6 pages read) |  |
+| Humanloop | humanloop.com | not found (4 pages read) |  |
 | Trieve | trieve.ai | not found (0 pages read) |  |
 | Hamming AI | hamming.ai | ashby: https://hamming.ai/careers | yes |
 | Medplum | www.medplum.com | not found (6 pages read) |  |
@@ -142,7 +142,7 @@
 | Philips | philips.com | careersite: https://www.careers.philips.com/na/en | yes |
 | ABB | abb.com | not found (0 pages read) |  |
 | Schneider Electric | se.com | careersite: https://careers.se.com/jobs?lang=en-US | yes |
-| Mercedes-Benz R&D India | mercedes-benz.com | not found (0 pages read) |  |
+| Mercedes-Benz R&D India | mercedes-benz.com | taleo (no adapter yet): https://group.mercedes-benz.com/careers/ |  |
 | Volvo Group | volvogroup.com | not found (6 pages read) |  |
 | Continental | continental.com | not found (6 pages read) |  |
 | ZF | zf.com | careersite: https://jobs.zf.com/ | yes |
@@ -163,7 +163,7 @@
 | Caterpillar | caterpillar.com | not found (0 pages read) |  |
 | John Deere | deere.com | not found (6 pages read) |  |
 | Boeing | boeing.com | workday: https://jobs.boeing.com/?utm_source=boeing.com&utm_medium=careerslink&utm_campaign=homepage&utm_content=top-nav-careers | yes |
-| Ford | ford.com | not found (6 pages read) |  |
+| Ford | ford.com | careersite: https://www.careers.ford.com/en/job/palo-alto/software-and-embedded-engineering-talent-pipeline-early-career-program-advanced-ev/48560/101747572832 | yes |
 | General Motors | gm.com | not found (6 pages read) |  |
 | Chevron | chevron.com | not found (0 pages read) |  |
 | FedEx | fedex.com | not found (6 pages read) |  |
@@ -180,7 +180,7 @@
 | Deloitte | deloitte.com | not found (6 pages read) |  |
 | BharatPe | bharatpe.com | not found (6 pages read) |  |
 | Pine Labs | pinelabs.com | not found (0 pages read) |  |
-| MobiKwik | mobikwik.com | not found (0 pages read) |  |
+| MobiKwik | mobikwik.com | not found (6 pages read) |  |
 | Go Digit | godigit.com | darwinbox: https://www.godigit.com/careers |  |
 | smallcase | smallcase.com | not found (6 pages read) |  |
 | Dhan | dhan.co | keka: https://dhan.co/career/ |  |
@@ -189,6 +189,8 @@
 | Delhivery | delhivery.com | not found (6 pages read) |  |
 | Rapido | rapido.bike | darwinbox: https://rapido.bike/Home |  |
 | Publicis Sapient | publicissapient.com | icims (no adapter yet): https://careers.publicissapient.com/early-career |  |
+| Himalayas |  | board: https://himalayas.app/api (config/boards.yaml) | yes |
+| Jobicy |  | board: https://jobicy.com/jobs-rss-feed (config/boards.yaml) | yes |
 | Hub | hub.xyz | not found (6 pages read) |  |
 | Ressl AI | ressl.ai | not found (6 pages read) |  |
 | Revion | revion.inc | careersite: https://revion.inc/careers/backend-engineer |  |
@@ -287,7 +289,7 @@
 | Coris | coris.ai | yc_jobs: https://www.coris.ai/ | yes |
 | Curacel | curacel.co | yc_jobs: https://www.curacel.co/careers | yes |
 | Dart | www.dartai.com | yc_jobs: https://www.dartai.com | yes |
-| Dynamo AI | dynamo.ai | rippling (no adapter yet): https://www.dynamo.ai/ | yes |
+| Dynamo AI | dynamo.ai | rippling: https://www.dynamo.ai/ | yes |
 | Flagright | flagright.com | ashby: https://jobs.ashbyhq.com/flagright.com | yes |
 | Gym Class | gymclass.com | yc_jobs: https://www.gymclass.com/ | yes |
 | HOMLI | thehomli.com | not found (0 pages read) |  |
@@ -296,7 +298,7 @@
 | Layerup | www.uselayerup.com | not found (6 pages read) |  |
 | NewsCatcher | newscatcherapi.com | not found (6 pages read) |  |
 | Paces | paces.com | gem: https://jobs.gem.com/paces | yes |
-| Pasito | pasito.ai | not found (6 pages read) |  |
+| Pasito | pasito.ai | not found (6 pages read) | yes |
 | Polymath Robotics | www.polymathrobotics.com | not found (6 pages read) |  |
 | Pump.co | www.pump.co | greenhouse: https://www.pump.co/ | yes |
 | Reforged Labs | reforgedlabs.com | not found (6 pages read) |  |
@@ -379,7 +381,7 @@
 | ZOKO | zoko.io | not found (6 pages read) |  |
 | Decentro | decentro.tech | not found (6 pages read) |  |
 | DocVita | docvita.com | not found (6 pages read) |  |
-| EduRev | edurev.in | not found (6 pages read) |  |
+| EduRev | edurev.in | not found (3 pages read) |  |
 | Explorex | explorex.co | not found (6 pages read) |  |
 | Farmako Healthcare | farmako.ai | not found (0 pages read) |  |
 | farmtheory | farmtheory.in | not found (6 pages read) |  |
@@ -412,7 +414,7 @@
 | OkCredit | okcredit.in | not found (6 pages read) |  |
 | ZiffyHomes | ziffyhomes.com | not found (6 pages read) |  |
 | Bulk MRO Industrial Supply | bulkmro.com | not found (6 pages read) |  |
-| Cashfree Payments | cashfree.com | not found (5 pages read) |  |
+| Cashfree Payments | cashfree.com | not found (3 pages read) |  |
 | Dost Education | dosteducation.com | not found (6 pages read) |  |
 | OneFin | onefin.in | not found (6 pages read) |  |
 | Wifi Dabba, Inc. | dabba.com | not found (6 pages read) |  |
@@ -420,7 +422,7 @@
 | Drip Capital | dripcapital.com | not found (6 pages read) |  |
 | RedCarpetUp | redcarpetup.com | not found (0 pages read) |  |
 | Clear (ClearTax) | clear.in | darwinbox: https://www.clear.in/s/careers |  |
-| Zerodha | zerodha.com | not found (4 pages read) |  |
+| Zerodha | zerodha.com | not found (6 pages read) |  |
 | PolicyBazaar | policybazaar.com | not found (0 pages read) |  |
 | Lenskart | lenskart.com | not found (6 pages read) |  |
 | boAt | boat-lifestyle.com | linkedin_only (no adapter yet): https://www.boat-lifestyle.com/pages/boat-careers |  |
@@ -439,7 +441,7 @@
 | Porter | porter.in | not found (0 pages read) |  |
 | Shiprocket | shiprocket.in | not found (6 pages read) |  |
 | Xpressbees | xpressbees.com | not found (6 pages read) |  |
-| BlackBuck | blackbuck.com | not found (1 pages read) |  |
+| BlackBuck | blackbuck.com | not found (6 pages read) |  |
 | Shadowfax | shadowfax.in | not found (6 pages read) |  |
 | Ather Energy | atherenergy.com | not found (0 pages read) |  |
 | Ola Electric | olaelectric.com | not found (6 pages read) |  |
@@ -497,7 +499,7 @@
 | Zetwerk | zetwerk.com | not found (6 pages read) |  |
 | ElasticRun | elastic.run | not found (6 pages read) |  |
 | Purplle | purplle.com | not found (6 pages read) |  |
-| FirstCry | firstcry.com | not found (3 pages read) |  |
+| FirstCry | firstcry.com | not found (6 pages read) |  |
 | Physics Wallah | pw.live | darwinbox: https://www.pw.live/ |  |
 | Vedantu | vedantu.com | not found (6 pages read) |  |
 | Scaler | scaler.com | not found (6 pages read) |  |
@@ -507,7 +509,7 @@
 | Apna | apna.co | careersite: https://apna.co/job/bengaluru-bangalore/hiring-for-fresher-retail-staff-254312894 |  |
 | VerSe Innovation (Dailyhunt) | verse.in | not found (6 pages read) |  |
 | Pocket FM | pocketfm.com | not found (6 pages read) |  |
-| Kuku FM | kukufm.com | not found (0 pages read, 8 disallowed) |  |
+| Kuku FM | kukufm.com | not found (6 pages read, 2 disallowed) |  |
 | Mobile Premier League | mpl.live | not found (6 pages read) |  |
 | WinZO | winzogames.com | not found (6 pages read) |  |
 | Zupee | zupee.com | not found (6 pages read) |  |

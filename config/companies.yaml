@@ -425,7 +425,7 @@ companies:
   - {name: Philips, category: mnc, hq: eu, website: philips.com, ats: careersite, slug: www.careers.philips.com, india_only: true, verified: true, jobs: 794, ai_jobs: 19, checked: '2026-10-19', careers: 'careersite: https://www.careers.philips.com/na/en'}
   - {name: ABB, category: mnc, hq: eu, website: abb.com, india_only: true, careers: not found (0 pages read)}
   - {name: Schneider Electric, category: mnc, hq: eu, website: se.com, ats: careersite, slug: careers.se.com, india_only: true, verified: true, jobs: 3795, ai_jobs: 0, checked: '2026-10-19', careers: 'careersite: https://careers.se.com/jobs?lang=en-US'}
-  - {name: Mercedes-Benz R&D India, category: mnc, hq: eu, website: mercedes-benz.com, india_only: true, careers: not found (0 pages read)}
+  - {name: Mercedes-Benz R&D India, category: mnc, hq: eu, website: mercedes-benz.com, india_only: true, careers: 'taleo (no adapter yet): https://group.mercedes-benz.com/careers/'}
   - {name: Volvo Group, category: mnc, hq: eu, website: volvogroup.com, india_only: true, careers: not found (6 pages read)}
   - {name: Continental, category: mnc, hq: eu, website: continental.com, india_only: true, careers: not found (6 pages read)}
   - {name: ZF, category: mnc, hq: eu, website: zf.com, ats: careersite, slug: jobs.zf.com, india_only: true, verified: true, jobs: 793, ai_jobs: 10, checked: '2026-10-19', careers: 'careersite: https://jobs.zf.com/'}
@@ -446,7 +446,7 @@ companies:
   - {name: Caterpillar, category: mnc, hq: us, website: caterpillar.com, india_only: true, careers: not found (0 pages read)}
   - {name: John Deere, category: mnc, hq: us, website: deere.com, india_only: true, careers: not found (6 pages read)}
   - {name: Boeing, category: mnc, hq: us, website: boeing.com, ats: workday, slug: boeing/wd1/EXTERNAL_CAREERS, india_only: true, verified: true, jobs: 100, ai_jobs: 0, checked: '2026-10-18', careers: 'workday: https://jobs.boeing.com/?utm_source=boeing.com&utm_medium=careerslink&utm_campaign=homepage&utm_content=top-nav-careers'}
-  - {name: Ford, category: mnc, hq: us, website: ford.com, india_only: true, careers: not found (6 pages read)}
+  - {name: Ford, category: mnc, hq: us, website: ford.com, ats: careersite, slug: www.careers.ford.com, india_only: true, verified: true, jobs: 809, ai_jobs: 26, checked: '2026-11-30', careers: 'careersite: https://www.careers.ford.com/en/job/palo-alto/software-and-embedded-engineering-talent-pipeline-early-career-program-advanced-ev/48560/101747572832'}
   - {name: General Motors, category: mnc, hq: us, website: gm.com, india_only: true, careers: not found (6 pages read)}
   - {name: Chevron, category: mnc, hq: us, website: chevron.com, india_only: true, careers: not found (0 pages read)}
   - {name: FedEx, category: mnc, hq: us, website: fedex.com, india_only: true, careers: not found (6 pages read)}
@@ -865,7 +865,7 @@ companies:
   - {name: Clear (ClearTax), category: yc, hq: in, website: clear.in, ats: darwinbox, slug: clear, verified: false, checked: '2026-11-30', careers: 'darwinbox: https://www.clear.in/s/careers'}
 
   # --- Indian startups and scale-ups, drafted 2026-11-12 for Shrey to prune; careers system found from the website ---
-  - {name: Zerodha, category: india, hq: in, website: zerodha.com, verified: false, careers: not found (4 pages read)}
+  - {name: Zerodha, category: india, hq: in, website: zerodha.com, verified: false, careers: not found (6 pages read)}
   - {name: PolicyBazaar, category: india, hq: in, website: policybazaar.com, verified: false, careers: not found (0 pages read)}
   - {name: Lenskart, category: india, hq: in, website: lenskart.com, verified: false, careers: not found (6 pages read)}
   - {name: boAt, category: india, hq: in, website: boat-lifestyle.com, verified: false, careers: 'linkedin_only (no adapter yet): https://www.boat-lifestyle.com/pages/boat-careers'}
@@ -884,7 +884,7 @@ companies:
   - {name: Porter, category: india, hq: in, website: porter.in, verified: false, careers: not found (0 pages read)}
   - {name: Shiprocket, category: india, hq: in, website: shiprocket.in, verified: false, careers: not found (6 pages read)}
   - {name: Xpressbees, category: india, hq: in, website: xpressbees.com, verified: false, careers: not found (6 pages read)}
-  - {name: BlackBuck, category: india, hq: in, website: blackbuck.com, verified: false, careers: not found (1 pages read)}
+  - {name: BlackBuck, category: india, hq: in, website: blackbuck.com, verified: false, careers: not found (6 pages read)}
   - {name: Shadowfax, category: india, hq: in, website: shadowfax.in, verified: false, careers: not found (6 pages read)}
   - {name: Ather Energy, category: india, hq: in, website: atherenergy.com, verified: false, careers: not found (0 pages read)}
   - {name: Ola Electric, category: india, hq: in, website: olaelectric.com, verified: false, careers: not found (6 pages read)}
@@ -952,7 +952,7 @@ companies:
   - {name: Apna, category: india, hq: in, website: apna.co, ats: careersite, slug: apna.co, verified: false, checked: '2026-11-30', careers: 'careersite: https://apna.co/job/bengaluru-bangalore/hiring-for-fresher-retail-staff-254312894'}
   - {name: VerSe Innovation (Dailyhunt), category: india, hq: in, website: verse.in, verified: false, careers: not found (6 pages read)}
   - {name: Pocket FM, category: india, hq: in, website: pocketfm.com, verified: false, careers: not found (6 pages read)}
-  - {name: Kuku FM, category: india, hq: in, website: kukufm.com, verified: false, careers: 'not found (0 pages read, 8 disallowed)'}
+  - {name: Kuku FM, category: india, hq: in, website: kukufm.com, verified: false, careers: 'not found (6 pages read, 2 disallowed)'}
   - {name: Mobile Premier League, category: india, hq: in, website: mpl.live, verified: false, careers: not found (6 pages read)}
   - {name: WinZO, category: india, hq: in, website: winzogames.com, verified: false, careers: not found (6 pages read)}
   - {name: Zupee, category: india, hq: in, website: zupee.com, verified: false, careers: not found (6 pages read)}
