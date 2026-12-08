@@ -1,19 +1,20 @@
 # Careers-system detection
 
-552 companies read; 130 now have a readable board. Systems found: not found 351, yc_jobs 39, careersite 34, darwinbox 23, ashby 21, workday 15, keka 11, oracle 8, gem 7, linkedin_only 5, greenhouse 5, zoho_recruit 5, on another company's site 3, taleo 3, workable 3, jazzhr 2, icims 2, board 2, rippling 2, dover 2, same board as ServiceNow 1, same board as Workday 1, same board as Cognition 1, blocked 1, teamtailor 1, lever 1, job listing on weekday.works 1, same board as Fi Money 1, successfactors 1.
+554 companies read; 132 now have a readable board. Systems found: not found 350, yc_jobs 40, careersite 35, darwinbox 23, ashby 22, workday 16, keka 11, oracle 8, gem 7, linkedin_only 5, greenhouse 5, zoho_recruit 5, on another company's site 3, taleo 3, board 3, workable 3, jazzhr 2, dover 2, same board as ServiceNow 1, same board as Workday 1, same board as Cognition 1, blocked 1, icims 1, rippling 1, teamtailor 1, lever 1, job listing on weekday.works 1, same board as Fi Money 1, successfactors 1.
 
 | Company | Website | Careers system | Board readable |
 |---|---|---|---|
 | Google DeepMind | deepmind.google | not found (6 pages read) |  |
 | AI21 Labs | ai21.com | not found (6 pages read) |  |
 | Adept | adept.ai | not found (0 pages read) |  |
+| Essential AI | essential.ai | ashby: https://essential.ai/careers |  |
 | Contextual AI | contextual.ai | not found (6 pages read) |  |
 | Fireworks AI | fireworks.ai | ashby: https://fireworks.ai/careers | yes |
 | Replicate | replicate.com | not found (6 pages read) |  |
 | Groq | groq.com | gem: https://groq.com | yes |
 | Weights & Biases | wandb.ai | not found (6 pages read) |  |
 | Qdrant | qdrant.tech | not found (6 pages read) |  |
-| OctoAI | octo.ai | not found (6 pages read) |  |
+| OctoAI | octo.ai | not found (6 pages read, 1 disallowed) |  |
 | Predibase | predibase.com | not found (0 pages read) |  |
 | Clarifai | clarifai.com | not found (0 pages read) |  |
 | DataRobot | datarobot.com | workday: https://www.datarobot.com/careers/open-positions/job/102685/ | yes |
@@ -76,7 +77,7 @@
 | Kobalt Labs | www.kobaltlabs.com | ashby: https://www.kobaltlabs.com/ | yes |
 | Outerport | outerport.com | not found (6 pages read) |  |
 | Vellum | www.vellum.ai | ashby: https://www.vellum.ai/ |  |
-| Humanloop | humanloop.com | not found (4 pages read) |  |
+| Humanloop | humanloop.com | not found (6 pages read) |  |
 | Trieve | trieve.ai | not found (0 pages read) |  |
 | Hamming AI | hamming.ai | ashby: https://hamming.ai/careers | yes |
 | Medplum | www.medplum.com | not found (6 pages read) |  |
@@ -99,7 +100,7 @@
 | Synchrony | synchrony.com | not found (1 pages read) |  |
 | Fiserv | fiserv.com | workday: https://careers.fiserv.com/us/en/milwaukee-jobs | yes |
 | FIS | fisglobal.com | workday: https://careers.fisglobal.com/us/en | yes |
-| Broadridge | broadridge.com | not found (6 pages read) |  |
+| Broadridge | broadridge.com | not found (1 pages read) |  |
 | S&P Global | spglobal.com | not found (0 pages read) |  |
 | Moody's | moodys.com | careersite: https://careers.moodys.com/en | yes |
 | MSCI | msci.com | careersite: https://careers.msci.com/ | yes |
@@ -154,7 +155,7 @@
 | GSK | gsk.com | workday: https://jobs.gsk.com/gb/en/search-results | yes |
 | Rolls-Royce | rolls-royce.com | not found (6 pages read) |  |
 | Shell | shell.com | not found (6 pages read) |  |
-| BP | bp.com | not found (0 pages read) |  |
+| BP | bp.com | workday: https://careers.bp.com/ |  |
 | Unilever | unilever.com | not found (0 pages read) |  |
 | Tesco | tesco.com | not found (0 pages read) |  |
 | GE HealthCare | gehealthcare.com | not found (0 pages read) |  |
@@ -179,7 +180,7 @@
 | Bain & Company | bain.com | not found (6 pages read) |  |
 | Deloitte | deloitte.com | not found (6 pages read) |  |
 | BharatPe | bharatpe.com | not found (6 pages read) |  |
-| Pine Labs | pinelabs.com | not found (0 pages read) |  |
+| Pine Labs | pinelabs.com | not found (6 pages read) |  |
 | MobiKwik | mobikwik.com | not found (6 pages read) |  |
 | Go Digit | godigit.com | darwinbox: https://www.godigit.com/careers |  |
 | smallcase | smallcase.com | not found (6 pages read) |  |
@@ -188,9 +189,10 @@
 | BigBasket | bigbasket.com | not found (0 pages read) |  |
 | Delhivery | delhivery.com | not found (6 pages read) |  |
 | Rapido | rapido.bike | darwinbox: https://rapido.bike/Home |  |
-| Publicis Sapient | publicissapient.com | icims (no adapter yet): https://careers.publicissapient.com/early-career |  |
+| Publicis Sapient | publicissapient.com | not found (0 pages read) |  |
 | Himalayas |  | board: https://himalayas.app/api (config/boards.yaml) | yes |
 | Jobicy |  | board: https://jobicy.com/jobs-rss-feed (config/boards.yaml) | yes |
+| HN careers pages |  | board: the own sites linked from HN Who is hiring posts (sources/hn_careers.py) | yes |
 | Hub | hub.xyz | not found (6 pages read) |  |
 | Ressl AI | ressl.ai | not found (6 pages read) |  |
 | Revion | revion.inc | careersite: https://revion.inc/careers/backend-engineer |  |
@@ -245,7 +247,7 @@
 | ProSights | prosights.co | careersite: https://www.prosights.co/careers/ai-forward-deployed-engineer |  |
 | Respan | respan.ai | yc_jobs: https://www.respan.ai/careers | yes |
 | RetailReady | www.retailreadyai.com | not found (6 pages read) |  |
-| Saturn | www.SaturnOS.com | rippling: https://www.SaturnOS.com/careers |  |
+| Saturn | www.SaturnOS.com | rippling: https://ats.rippling.com/en-GB/saturn/jobs | yes |
 | Syntra | www.syntra.com | not found (6 pages read) |  |
 | TaxGPT | www.taxgpt.com | gem: https://www.taxgpt.com/careers/sales-development-representative-sdr | yes |
 | Trellis AI | runtrellis.com | not found (6 pages read) |  |
@@ -289,7 +291,7 @@
 | Coris | coris.ai | yc_jobs: https://www.coris.ai/ | yes |
 | Curacel | curacel.co | yc_jobs: https://www.curacel.co/careers | yes |
 | Dart | www.dartai.com | yc_jobs: https://www.dartai.com | yes |
-| Dynamo AI | dynamo.ai | rippling: https://www.dynamo.ai/ | yes |
+| Dynamo AI | dynamo.ai | not found (6 pages read) |  |
 | Flagright | flagright.com | ashby: https://jobs.ashbyhq.com/flagright.com | yes |
 | Gym Class | gymclass.com | yc_jobs: https://www.gymclass.com/ | yes |
 | HOMLI | thehomli.com | not found (0 pages read) |  |
@@ -328,7 +330,7 @@
 | Writesonic | writesonic.com | workable: https://writesonic.com/careers | yes |
 | Zuma | www.getzuma.com | lever: https://www.getzuma.com/ | yes |
 | Adalat AI | adalat.ai | not found (6 pages read) |  |
-| Lab0 | lab0.ai | not found (6 pages read) |  |
+| Lab0 | lab0.ai | yc_jobs: https://www.ycombinator.com/companies/lab0/jobs | yes |
 | Infinity | infinityapp.in | not found (6 pages read) |  |
 | SureBright | surebright.com | not found (6 pages read) |  |
 | Floworks | floworks.ai | not found (6 pages read) |  |
@@ -381,13 +383,13 @@
 | ZOKO | zoko.io | not found (6 pages read) |  |
 | Decentro | decentro.tech | not found (6 pages read) |  |
 | DocVita | docvita.com | not found (6 pages read) |  |
-| EduRev | edurev.in | not found (3 pages read) |  |
+| EduRev | edurev.in | not found (6 pages read) |  |
 | Explorex | explorex.co | not found (6 pages read) |  |
 | Farmako Healthcare | farmako.ai | not found (0 pages read) |  |
 | farmtheory | farmtheory.in | not found (6 pages read) |  |
 | Hiration | hiration.com | not found (4 pages read) |  |
 | Kosh | getkosh.com | not found (6 pages read) |  |
-| MedPiper Technologies, Inc | medpiper.com | not found (6 pages read) |  |
+| MedPiper Technologies, Inc | medpiper.com | not found (0 pages read) |  |
 | Morphle Labs | morphlelabs.com | not found (0 pages read, 8 disallowed) |  |
 | Orange Health Labs | orangehealth.in | darwinbox: https://www.orangehealth.in/jobs |  |
 | StayQrious | stayqrious.com | not found (6 pages read) |  |
@@ -407,7 +409,7 @@
 | Mudrex | mudrex.com | not found (6 pages read) |  |
 | Pulse Active Stations Network | getpulse.in | not found (0 pages read) |  |
 | Swadesh | swadesh.co | not found (6 pages read) |  |
-| Vahan | vahan.ai | not found (6 pages read) |  |
+| Vahan | vahan.ai | careersite: https://www.vahan.ai:443/jobs/zomato-delivery-boy-600-tenament-gate-mumbai/ |  |
 | Helloverify | helloverify.ae | not found (0 pages read) |  |
 | Khatabook | khatabook.com | not found (6 pages read) |  |
 | Leena AI | leena.ai | not found (6 pages read) |  |
@@ -422,7 +424,7 @@
 | Drip Capital | dripcapital.com | not found (6 pages read) |  |
 | RedCarpetUp | redcarpetup.com | not found (0 pages read) |  |
 | Clear (ClearTax) | clear.in | darwinbox: https://www.clear.in/s/careers |  |
-| Zerodha | zerodha.com | not found (6 pages read) |  |
+| Zerodha | zerodha.com | not found (4 pages read) |  |
 | PolicyBazaar | policybazaar.com | not found (0 pages read) |  |
 | Lenskart | lenskart.com | not found (6 pages read) |  |
 | boAt | boat-lifestyle.com | linkedin_only (no adapter yet): https://www.boat-lifestyle.com/pages/boat-careers |  |
@@ -499,7 +501,7 @@
 | Zetwerk | zetwerk.com | not found (6 pages read) |  |
 | ElasticRun | elastic.run | not found (6 pages read) |  |
 | Purplle | purplle.com | not found (6 pages read) |  |
-| FirstCry | firstcry.com | not found (6 pages read) |  |
+| FirstCry | firstcry.com | not found (4 pages read) |  |
 | Physics Wallah | pw.live | darwinbox: https://www.pw.live/ |  |
 | Vedantu | vedantu.com | not found (6 pages read) |  |
 | Scaler | scaler.com | not found (6 pages read) |  |
