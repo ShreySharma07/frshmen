@@ -104,6 +104,34 @@ def test_pacing_reserves_slots_per_host_across_threads(monkeypatch):
     assert sleeps == [http_mod.MIN_SECONDS_PER_HOST]
 
 
+def _fake_clock(monkeypatch):
+    clock, sleeps = [100.0], []
+    monkeypatch.setattr(http_mod.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(http_mod.time, "sleep", sleeps.append)
+    return sleeps
+
+
+def test_workday_tenants_share_one_pace_per_cluster(monkeypatch):
+    # Workday throttles a whole cluster (wd5, wd1, ...) across companies: NVIDIA, Adobe, HP and Cisco
+    # all got 429 within seconds of each other on 2026-12-08. One cluster waits; another doesn't.
+    sleeps = _fake_clock(monkeypatch)
+    client = HttpClient()
+    client._pace("nvidia.wd5.myworkdayjobs.com")
+    client._pace("adobe.wd5.myworkdayjobs.com")
+    client._pace("intel.wd1.myworkdayjobs.com")
+    assert sleeps == [http_mod.WORKDAY_SECONDS]
+
+
+def test_back_off_holds_every_thread_on_that_cluster(monkeypatch):
+    # While one board waits out a 429, the other threads must not keep asking the same cluster.
+    sleeps = _fake_clock(monkeypatch)
+    client = HttpClient()
+    client._back_off("nvidia.wd5.myworkdayjobs.com", 0, "30")
+    client._pace("adobe.wd5.myworkdayjobs.com")
+    client._pace("lever.example")
+    assert sleeps == [30.0, 30.0 + http_mod.WORKDAY_SECONDS]
+
+
 def test_malformed_address_is_a_fetch_error_not_a_crash(monkeypatch, no_sleep):
     # One bad `website` in companies.yaml must cost one company, not the whole run.
     import http.client

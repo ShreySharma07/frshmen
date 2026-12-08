@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import http.client
 import json
+import re
 import sys
 import threading
 import time
@@ -24,6 +25,17 @@ USER_AGENT = "aventra-jobboard/0.1 (Aventra job board; +https://github.com/Shrey
 MIN_SECONDS_PER_HOST = 2.0
 # Workable throttles far harder than the others (429 with Retry-After: 0).
 HOST_INTERVAL = {"apply.workable.com": 5.0, "jobs.zs.com": 5.0}  # ZS: robots.txt crawl-delay 5
+# Workday throttles per cluster (wd1, wd5, ...), not per company: paced per company, its ~55 boards
+# drew ~290 slow-down replies a run and 47 of 55 failed with HTTP 429 (2026-12-08). So every
+# company on a cluster shares one pace, a little slower than the default.
+WORKDAY_SECONDS = 3.0
+_WORKDAY = re.compile(r"^[^.]+\.(wd\d+\.myworkdayjobs\.com)$")
+
+
+def pace_key(host: str) -> str:
+    """What a host is paced and backed off as: itself, or its Workday cluster."""
+    m = _WORKDAY.match(host)
+    return m.group(1) if m else host
 MAX_RETRIES = 4
 RETRY_STATUSES = (429, 500, 502, 503, 504)
 NOT_FOUND_STATUSES = (400, 404, 410)
@@ -59,6 +71,12 @@ def ascii_url(url: str) -> str:
         netloc = f"{quote(userinfo, safe=_PATH_SAFE)}{at}{host}{colon}{port}"
     return urlunsplit((parts.scheme, netloc, quote(parts.path, safe=_PATH_SAFE),
                        quote(parts.query, safe=_QUERY_SAFE), quote(parts.fragment, safe=_QUERY_SAFE)))
+
+
+def _interval(key: str) -> float:
+    if key in HOST_INTERVAL:
+        return HOST_INTERVAL[key]
+    return WORKDAY_SECONDS if key.endswith(".myworkdayjobs.com") else MIN_SECONDS_PER_HOST
 
 
 @dataclass
@@ -162,7 +180,8 @@ class HttpClient:
         return None
 
     def _pace(self, host: str) -> None:
-        interval = HOST_INTERVAL.get(host, MIN_SECONDS_PER_HOST)
+        host = pace_key(host)
+        interval = _interval(host)
         # Reserve the next slot for this host under the lock, then sleep outside it.
         with self._lock:
             now = time.monotonic()
@@ -179,8 +198,12 @@ class HttpClient:
             delay = max(delay, float(retry_after))
         delay = min(delay, 60.0)
         print(f"  {host} asked us to slow down; waiting {delay:.0f}s", file=sys.stderr, flush=True)
+        # Hold every thread on this host (or Workday cluster), not just this one: the others asking
+        # on through the wait is what kept the cluster answering 429.
+        key = pace_key(host)
+        with self._lock:
+            self.last_hit[key] = max(self.last_hit.get(key, 0.0), time.monotonic() + delay)
         time.sleep(delay)
-        self.last_hit[host] = time.monotonic()
 
     # --- conditional-request cache -------------------------------------------------
 
