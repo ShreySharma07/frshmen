@@ -4,6 +4,18 @@ Newest first. Each entry: date, options considered, choice, why.
 
 ---
 
+## 2026-12-08 — Job-board gigs dropped, and a Source filter
+- **Problem:** Himalayas (~1,700) and Jobicy (~160) jobs filled the list, many of them "AI
+  trainer", annotation, rating and transcription gigs, and buried the HN jobs.
+- **Options:** drop the gig titles · rank boards below other sources · a Source filter.
+  **Choice (Shrey):** drop the gig titles and add a Source filter.
+- **Gigs:** `skip_titles` in `config/boards.yaml`, applied by the board adapters only
+  (`sources/board_screen.py`); a company's own board is never screened.
+- **Source filter:** All · Company boards · Hacker News (`hn`, `hn_careers`) · Job boards
+  (`himalayas`, `jobicy`). API `/api/jobs?source=`, URL `?src=`. "Company boards" is everything
+  else, so a new ATS needs no change; a new job board must be added to `BOARD_SOURCES` in
+  `api/src/pg_queries.py`.
+
 ## 2026-12-08 — Jobs that take applications by email
 - **Measured (December 2026 HN thread):** 72 of 169 job posts give an email (55 plain, 17 written
   to dodge bots: `jobs [at] acme [dot] io`); 17 give only an email. Those posts were on the board
