@@ -100,6 +100,15 @@ export const fitQuota = (): Promise<Quota> => api("/api/fit/quota");
 export const checkFit = (jobId: string): Promise<Verdict & { remaining: number }> =>
   api(`/api/jobs/${encodeURIComponent(jobId)}/fit`, { method: "POST" });
 
+// --- Applying by email (api/src/apply_draft.py: one agent message, Premium when Premium is on) ---
+
+export interface ApplyDraft { to: string; subject: string; body: string; remaining: number }
+export const draftApplication = (jobId: string): Promise<ApplyDraft> =>
+  api(`/api/jobs/${encodeURIComponent(jobId)}/apply-draft`, { method: "POST" });
+/** The person's own mail app, with the (possibly edited) email filled in. */
+export const mailtoUrl = (to: string, subject: string, body = "") =>
+  `mailto:${encodeURIComponent(to).replace("%40", "@")}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ""}`;
+
 // --- Tailored resumes (2 a day; api/src/tailor.py holds each line to the saved resume) --------
 
 export interface TailoredLine { text: string; original: string; sources: number[]; kept_original: boolean; reason: string | null }

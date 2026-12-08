@@ -46,7 +46,10 @@ export interface JobDetail extends JobSummary {
   description_text: string;
   role_match: boolean;
   role_reason: string | null;
-  evidence: { level: Evidence[]; role: Evidence[] } | null;
+  /** `apply`: the sentence the application email came from (extract/apply_email.py). */
+  evidence: { level: Evidence[]; role: Evidence[]; apply?: string } | null;
+  /** Set when the post asks for applications by email (HN posts; docs/decisions.md 2026-12-08). */
+  apply_email?: string | null;
 }
 
 export interface JobPage {
