@@ -43,7 +43,12 @@ def test_job_fields():
     assert hume.posted_at == "2026-11-18T13:57:24Z"
     assert hume.employment_type == "Full-Time" and hume.department == "Data Science & Analytics"
     assert jobs["Supabase"].location_raw == "Remote, Anywhere"
-    assert jobs["Invisible Technologies"].location_raw == "Remote, LATAM"
+    assert jobicy.location("LATAM") == "Remote, LATAM"
+
+
+def test_ai_trainer_gigs_are_skipped():
+    # "Video Collection (LATAM) - Freelance AI Trainer Project" (config/boards.yaml skip_titles).
+    assert "Invisible Technologies" not in {j.company for j in jobicy.parse(page(), BOARD, SKIP)}
 
 
 def test_senior_and_up_levels_are_skipped():
@@ -52,7 +57,7 @@ def test_senior_and_up_levels_are_skipped():
 
 
 def test_a_job_in_two_categories_is_kept_once():
-    assert len(jobicy.parse([page(), page()], BOARD, SKIP)) == 4
+    assert len(jobicy.parse([page(), page()], BOARD, SKIP)) == 3
 
 
 def test_fetch_follows_the_cursor_per_category(monkeypatch):
@@ -61,7 +66,7 @@ def test_fetch_follows_the_cursor_per_category(monkeypatch):
     first = dict(page(), nextCursor="abc==")
     http = FakeHttp({jobicy.jobs_url("data-science"): first,
                      jobicy.jobs_url("data-science", "abc=="): dict(page(), nextCursor=None)})
-    assert len(jobicy.fetch(http, BOARD)) == 4
+    assert len(jobicy.fetch(http, BOARD)) == 3
     assert http.asked == ["https://jobicy.com/api/jobs?count=100&industry=data-science",
                           "https://jobicy.com/api/jobs?count=100&industry=data-science&cursor=abc%3D%3D"]
 

@@ -129,6 +129,28 @@ def test_api_answers_carry_security_headers(client):
         assert "frame-ancestors 'none'" in h["content-security-policy"]
 
 
+def test_source_filter_splits_company_boards_hn_and_job_boards():
+    # Shrey, 2026-12-08: a Source filter, so job-board volume can't bury HN and company jobs.
+    reset()
+    base = dict(records()[0], posted_at=None, level="fresher", role_match=True, countries=["India"], cities=[])
+    rows = [dict(base, id="ashby:acme:1", source="ashby", company="Acme", content_hash="s1"),
+            dict(base, id="hn:whoishiring:1", source="hn", company="Beta", content_hash="s2"),
+            dict(base, id="hn_careers:whoishiring:x.io/job/1", source="hn_careers", company="Gamma", content_hash="s3"),
+            dict(base, id="himalayas:remote:delta/jobs/1", source="himalayas", company="Delta", content_hash="s4"),
+            dict(base, id="jobicy:remote:9", source="jobicy", company="Epsilon", content_hash="s5")]
+    publish(rows, datetime.now(timezone.utc))
+    c = app_client()
+
+    def companies(source):
+        return {j["company"] for j in c.get(f"/api/jobs?source={source}").json()["jobs"]}
+
+    assert companies("company") == {"Acme"}
+    assert companies("hn") == {"Beta", "Gamma"}
+    assert companies("boards") == {"Delta", "Epsilon"}
+    assert companies("all") == {"Acme", "Beta", "Gamma", "Delta", "Epsilon"}
+    assert c.get("/api/jobs?source=nope").status_code == 422
+
+
 def test_search_wildcards_are_literal(client):
     # Security review L9: "%" or "_" typed in the search box are characters, not wildcards.
     assert client.get("/api/jobs?q=%25").json()["jobs"] == []

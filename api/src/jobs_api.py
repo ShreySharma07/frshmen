@@ -31,7 +31,7 @@ import tailor
 import usage
 from auth import auth_config, current_user, person
 
-from pg_queries import BAND_UNSTATED, BANDS, FAMILIES, INTERN, META_SELECT, OPEN, ORDER_BY, ORDER_KEY
+from pg_queries import BAND_UNSTATED, BANDS, BOARD_SOURCES, FAMILIES, HN_SOURCES, INTERN, META_SELECT, OPEN, ORDER_BY, ORDER_KEY
 from storage import Database, connect
 
 # The stored description starts with "Salary\n<range>" when the posting states pay
@@ -239,6 +239,9 @@ def create_app(docs: bool = False) -> FastAPI:
         # "24h" is new to us (first seen); 7d/30d use the posting date where the source gives one.
         posted: Literal["any", "24h", "7d", "30d"] = "any",
         eligible_only: bool = False,
+        # Where the job came from: a company's own board, Hacker News, or a job board (Himalayas,
+        # Jobicy), so job-board volume can't bury the rest (docs/decisions.md, 2026-12-08).
+        source: Literal["all", "company", "hn", "boards"] = "all",
         q: str | None = Query(None, max_length=100),
         company: str | None = None,
         location_type: Literal["remote", "hybrid", "onsite"] | None = None,
@@ -258,6 +261,12 @@ def create_app(docs: bool = False) -> FastAPI:
             where.append(f"first_seen_at >= {p(_since(24))}")
         elif posted in ("7d", "30d"):
             where.append(f"{ORDER_KEY} >= {p(_since(24 * int(posted[:-1])))}")
+        if source == "hn":
+            where.append(f"source = ANY({p(list(HN_SOURCES))})")
+        elif source == "boards":
+            where.append(f"source = ANY({p(list(BOARD_SOURCES))})")
+        elif source == "company":
+            where.append(f"NOT (source = ANY({p(list(HN_SOURCES + BOARD_SOURCES))}))")
         if company:
             where.append(f"company = {p(company)}")
         if location_type:
