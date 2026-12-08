@@ -4,6 +4,19 @@ Newest first. Each entry: date, options considered, choice, why.
 
 ---
 
+## 2026-12-08 — Workday paced per cluster
+- **Problem:** since 2026-12-02 Workday answered ~290 "slow down" (HTTP 429) replies a run and
+  47 of the 55 Workday boards (NVIDIA, Adobe, Intel, Cisco, HP, ...) failed in the 2026-12-08 run.
+  The 429s land per cluster
+  (`wd1`, `wd5`, `wd3`), across companies, while we paced each company's host on its own and let
+  the other threads keep asking while one backed off. The fetch smoke test ran into its 10-minute
+  limit on the same replies.
+- **Choice (Shrey):** every company on a Workday cluster shares one pace (3 s, `sources/http.py`
+  `pace_key`); a back-off holds every thread on that host or cluster; the smoke test retries once
+  and reports a 429 as "throttled", not as a broken adapter.
+- **Cost:** Workday boards are read one request at a time per cluster, so a full run takes longer;
+  other sources keep fetching in parallel.
+
 ## 2026-12-08 — Jobs that take applications by email
 - **Measured (December 2026 HN thread):** 72 of 169 job posts give an email (55 plain, 17 written
   to dodge bots: `jobs [at] acme [dot] io`); 17 give only an email. Those posts were on the board
