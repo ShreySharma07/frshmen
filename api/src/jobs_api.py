@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 
 import admin
 import agent
+import apply_draft
 import billing
 import edge
 import fit
@@ -364,6 +365,29 @@ def create_app(docs: bool = False) -> FastAPI:
         used, frees = await usage.used(db, who, kind)
         limit = LIMITS[kind] if limit is None else limit
         return {"limit": limit, "used": used, "remaining": max(0, limit - used), "frees_at": frees if used >= limit else None}
+
+    @app.post("/api/jobs/{job_id:path}/apply-draft")
+    async def draft_application(job_id: str, request: Request, uid: str = Depends(current_user),
+                                db: Database = Depends(get_db)) -> dict[str, Any]:
+        """An application email for a job that asks for applications by email (apply_draft.py;
+        decision 2026-12-08). Premium when Premium is on, and one agent message from the allowance."""
+        jobs = await db.all(f"SELECT id, title, company, description_text, apply_email FROM job_cards WHERE id = {RESOLVE}",
+                            [job_id])
+        if not jobs or not jobs[0]["apply_email"]:
+            raise HTTPException(status_code=404, detail="this job doesn't take applications by email")
+        stored = await job_text.read(job_text.reader(request), jobs[0]["id"])
+        if stored is not None:
+            jobs[0]["description_text"] = stored
+        config, profile, held, used = await hold_agent_message(request, db, uid)
+        if len((profile["resume_text"] or "").strip()) < 50:
+            await usage.forget(db, held)
+            raise HTTPException(status_code=409, detail="add your resume to your profile first")
+        try:
+            result = await apply_draft.draft(jobs[0], profile, *config)
+        except fit.FitUnavailable as e:
+            await usage.forget(db, held)
+            raise HTTPException(status_code=503, detail=str(e)) from None
+        return {**result, "remaining": AGENT_DAILY - used - 1}
 
     @app.get("/api/fit/quota")
     async def quota(request: Request, uid: str = Depends(current_user), db: Database = Depends(get_db)) -> dict[str, Any]:
