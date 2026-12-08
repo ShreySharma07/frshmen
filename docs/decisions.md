@@ -35,6 +35,10 @@ Newest first. Each entry: date, options considered, choice, why.
   (checked by `agent.draft_problem`, one rewrite if broken) and follows the post's own instructions
   (subject, what to include). The resume's email and phone are removed before the prompt. The
   person sends it from their mail app or Gmail; nothing is sent for them.
+- **Page (sketch approved by Shrey):** "Email to apply" replaces Apply and opens the mail app
+  with the address and a subject; the address, the post's sentence and a link to the post sit
+  under the buttons. "Draft with agent" (locked to /premium without Premium) opens an editable
+  card below them, with Open in Gmail, Open in mail app and Copy.
 
 ## 2026-12-07 — HN companies' own careers pages, every role in discovery, Rippling fixed
 - **Measured (December 2026 thread):** 169 job posts. 26 link a board we read directly (weekly
