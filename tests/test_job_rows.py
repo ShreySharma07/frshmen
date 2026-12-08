@@ -52,3 +52,19 @@ def test_skills_reach_the_label_and_its_fingerprint():
     with_skills = jr.to_row({**job, "skills": ["Python", "PyTorch"]})
     assert jr.label_row(with_skills)["skills"] == ["Python", "PyTorch"]
     assert with_skills["extract_hash"] != jr.to_row({**job, "skills": []})["extract_hash"]
+
+
+def test_apply_email_reaches_the_label_without_changing_other_jobs_fingerprints():
+    job = {**d1_row(), "company_slug": "acme", "reason": "0-1 years", "evidence": [], "countries": ["India"],
+           "cities": [], "batch_years": [2026]}
+    without = jr.to_row(job)
+    # A job with no email keeps the fingerprint it had before the field existed (no mass rewrite).
+    old = {c: without.get(c) for c in jr.EXTRACT_FIELDS if c not in ("extract_version", "extract_hash", "apply_email")}
+    import hashlib, json
+    assert without["extract_hash"] == hashlib.sha256(
+        json.dumps(old, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()
+    with_email = jr.to_row({**job, "apply_email": "jobs@acme.ai", "apply_email_evidence": "Email jobs@acme.ai with your CV"})
+    label = jr.label_row(with_email)
+    assert label["apply_email"] == "jobs@acme.ai" and label["evidence"].obj["apply"] == "Email jobs@acme.ai with your CV"
+    assert with_email["extract_hash"] != without["extract_hash"]
+    assert "apply" not in jr.label_row(without)["evidence"].obj

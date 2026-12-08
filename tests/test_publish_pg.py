@@ -261,3 +261,14 @@ def test_only_http_job_links_are_published_and_the_table_refuses_others(pg):
     assert one(pg, "SELECT count(*) FROM jobs WHERE id = 'ashby:acme:2'") == (0,)
     with pytest.raises(psycopg.errors.CheckViolation):
         pg.execute("UPDATE jobs SET url = 'data:text/html,x' WHERE id = 'ashby:acme:1'")
+
+
+@needs_pg
+def test_apply_email_is_stored_on_the_label_and_shown_on_the_card(pg):
+    hn = dict(job("7"), apply_email="jobs@acme.ai", apply_email_evidence="Email jobs@acme.ai with your GitHub")
+    run(pg, [hn, job("8")], 0)
+    assert one(pg, "SELECT apply_email, evidence->>'apply' FROM job_cards WHERE id = 'ashby:acme:7'") == (
+        "jobs@acme.ai", "Email jobs@acme.ai with your GitHub")
+    assert one(pg, "SELECT apply_email FROM job_cards WHERE id = 'ashby:acme:8'") == (None,)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        pg.execute("UPDATE job_labels SET apply_email = 'not an email' WHERE job_id = 'ashby:acme:7'")

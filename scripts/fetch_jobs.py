@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT))  # so `sources` imports when run as a plain script
 
 import yaml  # noqa: E402
 
+from extract.apply_email import find_apply_email  # noqa: E402
 from extract.classify import classify  # noqa: E402
 from extract.eligibility import check_eligibility  # noqa: E402
 from extract.location import REMOTE_UNSPECIFIED, extract_location  # noqa: E402
@@ -80,6 +81,10 @@ def pick(companies: list[Company], names: list[str] | None = None, limit: int | 
 def is_board(source: str) -> bool:
     """A job board lists many companies' jobs (config/boards.yaml), unlike a company's own ATS."""
     return getattr(ADAPTERS.get(source), "BOARD", False)
+
+
+def apply_by_email(source: str) -> bool:
+    return getattr(ADAPTERS.get(source), "APPLY_BY_EMAIL", False)
 
 
 def is_daily(company: Company) -> bool:
@@ -262,10 +267,17 @@ def main() -> int:
             **location_fields(j, profile.hide_onsite_only_in or frozenset({"bengaluru", "hyderabad"})),
         }
         record["category"] = job_category(j.title, record["role_family"])
+        # Sources whose posts ask for applications by email (sources/hn.py): the address, with
+        # its sentence as evidence, before the text is compacted below.
+        email, snippet = find_apply_email(j.description_text) if apply_by_email(j.source) else (None, None)
+        record["apply_email"] = email
+        # Its own evidence: not the level's reasons, which the page shows under the years.
+        record["apply_email_evidence"] = snippet
         record["skills"] = skills_in(j.description_text)
         # Extractors have read the full text; only the sections a candidate needs are stored
         # (extract/stored_text.py). content_hash stays that of the full text.
-        record["description_text"] = compact(j.description_text, record["evidence"])
+        record["description_text"] = compact(
+            j.description_text, record["evidence"] + ([{"kind": "apply_email", "snippet": snippet}] if snippet else []))
         records.append(record)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     payload = {
