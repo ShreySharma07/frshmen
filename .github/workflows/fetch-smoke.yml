@@ -56,8 +56,10 @@ jobs:
           smartrecruiters.MAX_PAGES, smartrecruiters.MAX_DETAILS = 1, 5
           rippling.MAX_DETAILS = yc_jobs.MAX_DETAILS = 3
 
-          http = HttpClient()
-          failed = []
+          # One retry: a host that throttles GitHub's runners (Workday, Qualcomm) must not run the job
+          # into its 10-minute limit. A 429 says nothing about the payload, so it's noted, not failed.
+          http = HttpClient(retries=1)
+          failed, throttled = [], []
           for name, ats, slug in [
               ("BrowserStack", "workday", "browserstack/wd3/External"),
               # Darwinbox answers 403 to GitHub's runners (docs/decisions.md), so it isn't checked here.
@@ -96,6 +98,10 @@ jobs:
                       job = smartrecruiters.parse_detail(http.get_json(smartrecruiters.detail_url(slug, first["id"])), company)
                       jobs = [job] if job else []
               except FetchError as e:
+                  if "HTTP 429" in str(e):
+                      print(f"{ats} {slug}: THROTTLED {e} (not counted)")
+                      throttled.append(ats)
+                      continue
                   # One blocked host shouldn't hide whether the other adapters work.
                   print(f"{ats} {slug}: FAILED {e}")
                   failed.append(ats)
@@ -118,9 +124,16 @@ jobs:
                       except Exception as e:  # noqa: BLE001 - diagnostics only
                           print(f"  probe failed: {e!r}")
           # Workday search: the India facet must be found and must page past the sitemap's 100.
-          first = http.post_json(workday.search_url("nvidia/wd5/NVIDIAExternalCareerSite"), workday._search_body(0, {}))
-          india = workday.india_facet((first or {}).get("facets") or [])
-          india_postings = workday.search(http, "nvidia/wd5/NVIDIAExternalCareerSite", india_only=True, max_pages=10)
+          try:
+              first = http.post_json(workday.search_url("nvidia/wd5/NVIDIAExternalCareerSite"), workday._search_body(0, {}))
+              india = workday.india_facet((first or {}).get("facets") or [])
+              india_postings = workday.search(http, "nvidia/wd5/NVIDIAExternalCareerSite", india_only=True, max_pages=10)
+          except FetchError as e:
+              if "HTTP 429" not in str(e):
+                  raise
+              print(f"workday search: THROTTLED {e} (not counted)")
+              throttled.append("workday-search")
+              first, india, india_postings = None, "throttled", ["throttled"]
           print("workday search: total", (first or {}).get("total"), "india facet", india,
                 "india postings (10 pages max)", None if india_postings is None else len(india_postings))
           if india is None or not india_postings:
@@ -128,5 +141,7 @@ jobs:
               # What the search answered, so a changed payload or a block can be told apart.
               print("  workday search answered:", type(first).__name__,
                     repr(first)[:400] if not isinstance(first, dict) else {k: repr(v)[:80] for k, v in list(first.items())[:8]})
+          if throttled:
+              print(f"::warning::throttled, not checked this run: {throttled}")
           assert not failed, f"adapters returned nothing: {failed}"
           EOF
