@@ -437,7 +437,7 @@ companies:
   - {name: GSK, category: mnc, hq: uk, website: gsk.com, ats: workday, slug: gsk/wd5/GSKCareers, india_only: true, verified: true, jobs: 100, ai_jobs: 4, checked: '2026-10-18', careers: 'workday: https://jobs.gsk.com/gb/en/search-results'}
   - {name: Rolls-Royce, category: mnc, hq: uk, website: rolls-royce.com, india_only: true, careers: not found (6 pages read)}
   - {name: Shell, category: mnc, hq: uk, website: shell.com, india_only: true, careers: not found (6 pages read)}
-  - {name: BP, category: mnc, hq: uk, website: bp.com, ats: workday, slug: bpinternational/wd3/bpCareers, india_only: true, careers: 'workday: https://careers.bp.com/'}
+  - {name: BP, category: mnc, hq: uk, website: bp.com, ats: workday, slug: bpinternational/wd3/bpCareers, india_only: true, verified: true, jobs: 100, ai_jobs: 1, checked: '2026-12-08', careers: 'workday: https://careers.bp.com/'}
   - {name: Unilever, category: mnc, hq: uk, website: unilever.com, india_only: true, careers: not found (0 pages read)}
   - {name: Tesco, category: mnc, hq: uk, website: tesco.com, india_only: true, careers: not found (0 pages read)}
   - {name: GE HealthCare, category: mnc, hq: us, website: gehealthcare.com, india_only: true, careers: not found (0 pages read)}
