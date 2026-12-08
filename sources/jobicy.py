@@ -20,6 +20,7 @@ from urllib.parse import urlencode
 
 import yaml
 
+from sources.board_screen import is_gig
 from sources.http import HttpClient
 from sources.models import Company, Job
 from sources.text import html_to_text
@@ -91,6 +92,8 @@ def parse(payload: Any, company: Company, skip_levels: set[str] | None = None) -
             if skip_levels and (raw.get("jobLevel") or "").strip() in skip_levels:
                 continue
             job = _job(raw, company)
+            if job and is_gig(job.title):
+                continue  # AI-training and annotation gigs (sources/board_screen.py)
             if job and job.external_id not in seen:
                 seen.add(job.external_id)
                 jobs.append(job)

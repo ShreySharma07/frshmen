@@ -9,6 +9,10 @@ from __future__ import annotations
 ORDER_KEY = "COALESCE(posted_at, first_seen_at)"
 ORDER_BY = f"ORDER BY {ORDER_KEY} DESC, id DESC"
 OPEN = "status = 'open'"
+# The Source filter's groups (Shrey, 2026-12-08). "company" is everything else: a company's own
+# board, its careers site, YC, or a job added by hand. Keep in step with BOARD in sources/.
+HN_SOURCES = ("hn", "hn_careers")
+BOARD_SOURCES = ("himalayas", "jobicy")
 
 # Internship titles. Whole-word-ish ILIKE patterns: "intern" must not match "Internal" or
 # "International". ILIKE ignores case.
