@@ -1,4 +1,19 @@
 # Job boards: sites that list many companies' jobs (docs/decisions.md, 2026-11-19).
+
+# Gig listings skipped on every job board (Shrey, 2026-12-08): AI-training, annotation, rating and
+# transcription contracts, posted by the dozen ("AI Trainers Network - Vietnamese", "- Uzbek"...).
+# Case-insensitive regexes, matched against the title. Real ML roles ("Annotation Tools Engineer",
+# "ML Engineer, Evaluation") must not match: keep patterns specific.
+skip_titles:
+  - '\bai (?:trainers?|tutors?)\b'
+  - '\btrainers network\b'
+  - '\bai training (?:project|contract)'
+  - '\bdata annotat(?:or|ion specialist|ion expert)'
+  - '\b(?:annotation|labell?ing) (?:specialist|expert|contributor)'
+  - '\btranscription\b'
+  - '\b(?:search|ads|audio|video|language) (?:quality )?raters?\b'
+  - '\bdata entry\b'
+  - '\bvideo (?:collection|data) '
 # A board's job is shown only when its company isn't already fetched from its own board
 # (scripts/fetch_jobs.py, drop_covered). Each board is read once a day, in the run that reads
 # the big global boards.

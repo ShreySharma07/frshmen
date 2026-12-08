@@ -121,3 +121,14 @@ def test_verifier_reads_one_page(monkeypatch):
     http = FakeHttp([page()])
     assert himalayas.list_titles(http, "remote")[0] == "Junior Data Scientist"
     assert len(http.asked) == 1
+
+
+
+def test_board_screen_skips_gigs_and_keeps_real_ml_roles():
+    from sources.board_screen import is_gig
+    for title in ("AI Trainers Network - Vietnamese", "AI Trainer - Video Annotation", "Search Quality Rater",
+                  "Video Data Entry Specialist (LATAM)", "Audio Transcription Rater V2 - Spanish", "Data Annotator (Hindi)"):
+        assert is_gig(title), title
+    for title in ("Machine Learning Engineer", "Annotation Tools Engineer", "ML Engineer, Evaluation",
+                  "AI Training Infrastructure Engineer", "Research Engineer Intern (Video/Multimodal LLM)"):
+        assert not is_gig(title), title
