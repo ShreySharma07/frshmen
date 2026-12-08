@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { BAND_CHOICES, bandOf, DEFAULTS, isDefault, type Filters, type Posted, type Workplace } from "@/lib/filters";
+import { BAND_CHOICES, bandOf, DEFAULTS, isDefault, type Filters, type Posted, type Source, type Workplace } from "@/lib/filters";
 import type { Role } from "@/lib/api";
 import { CATEGORY, categoryLabel } from "@/lib/describe";
 
@@ -61,6 +61,13 @@ export function FilterBar({ filters, countries, onChange }: {
         <option value="24h">New today</option>
         <option value="7d">Past week</option>
         <option value="30d">Past month</option>
+      </Chip>
+      {/* Job boards post far more than anyone else, so this lets HN or a company's own board be seen alone. */}
+      <Chip label="Source" on={filters.source !== "all"} value={filters.source} onChange={(v) => set({ source: v as Source })}>
+        <option value="all">All</option>
+        <option value="company">Company boards</option>
+        <option value="hn">Hacker News</option>
+        <option value="boards">Job boards</option>
       </Chip>
       {!isDefault({ ...filters, q: "" }) && (
         <button type="button" onClick={() => onChange({ ...DEFAULTS, q: filters.q })}

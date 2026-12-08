@@ -5,6 +5,8 @@ import { CATEGORY } from "./describe";
 
 export type Workplace = "any" | "remote" | "hybrid" | "onsite";
 export type Posted = "any" | "24h" | "7d" | "30d";
+/** Where a job came from: a company's own board, Hacker News, or a job board (Himalayas, Jobicy). */
+export type Source = "all" | "company" | "hn" | "boards";
 
 export interface Filters {
   /** The person's years of experience; null = any. The list shows its band (bandOf). */
@@ -16,10 +18,11 @@ export interface Filters {
   country: string; // "" = anywhere
   workplace: Workplace;
   posted: Posted;
+  source: Source;
   q: string;
 }
 
-export const DEFAULTS: Filters = { years: null, role: "target", category: "", country: "", workplace: "any", posted: "any", q: "" };
+export const DEFAULTS: Filters = { years: null, role: "target", category: "", country: "", workplace: "any", posted: "any", source: "all", q: "" };
 
 /** The "I have" choices: one per band, each standing for a typical number of years (the ruler's tick). */
 export const BAND_CHOICES: { band: Band; years: number; label: string }[] = [
@@ -38,6 +41,7 @@ export function bandOf(years: number): Band {
 const ROLES: Role[] = ["all", "target", "ai_ml", "backend", "mobile"];
 const WORKPLACES: Workplace[] = ["any", "remote", "hybrid", "onsite"];
 const POSTED: Posted[] = ["any", "24h", "7d", "30d"];
+const SOURCES: Source[] = ["all", "company", "hn", "boards"];
 const pick = <T extends string>(value: string | null, allowed: T[], fallback: T): T =>
   allowed.includes(value as T) ? (value as T) : fallback;
 
@@ -54,6 +58,7 @@ export function fromSearch(search: string): Filters {
     country: (p.get("country") ?? "").slice(0, 60),
     workplace: pick(p.get("work"), WORKPLACES, "any"),
     posted: pick(p.get("posted"), POSTED, "any"),
+    source: pick(p.get("src"), SOURCES, "all"),
     q: (p.get("q") ?? "").slice(0, 100),
   };
 }
@@ -67,6 +72,7 @@ export function toSearch(f: Filters): string {
   if (f.country) p.set("country", f.country);
   if (f.workplace !== "any") p.set("work", f.workplace);
   if (f.posted !== "any") p.set("posted", f.posted);
+  if (f.source !== "all") p.set("src", f.source);
   if (f.q.trim()) p.set("q", f.q.trim());
   const s = p.toString();
   return s ? `?${s}` : "";
@@ -80,6 +86,7 @@ export function toApiParams(f: Filters): Record<string, string> {
   if (f.years !== null) { out.band = bandOf(f.years); out.include_unstated = "true"; }
   if (f.country) out.country = f.country;
   if (f.workplace !== "any") out.location_type = f.workplace;
+  if (f.source !== "all") out.source = f.source;
   if (f.q.trim()) out.q = f.q.trim();
   return out;
 }
