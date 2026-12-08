@@ -31,20 +31,25 @@ CLOSE_AFTER_MISSES = 2
 # Fingerprinted by extract_hash: when none of these change, the label isn't rewritten.
 EXTRACT_FIELDS = [
     "extract_version", "location_type", "countries", "cities", "visa_sponsorship", "eligible", "yoe_min", "yoe_max", "yoe_evidence", "batch_years", "level", "level_confidence",
-    "level_reason", "role_match", "role_family", "role_reason", "category", "skills", "evidence", "extract_hash",
+    "level_reason", "role_match", "role_family", "role_reason", "category", "skills", "evidence", "apply_email",
+    "extract_hash",
 ]
+# Fingerprinted only when set: added 2026-12-08, so jobs without one keep their old fingerprint
+# and aren't all rewritten for a field they don't have.
+ONLY_WHEN_SET = {"apply_email"}
 LOCATION_TYPES = {"remote", "hybrid", "onsite"}
 VISA = {"yes", "no", "unknown"}
 LABEL_FIELDS = [
     "level", "level_confidence", "level_reason", "yoe_min", "yoe_max", "yoe_evidence", "batch_years",
     "role_match", "role_family", "role_reason", "category", "location_type", "countries", "cities", "eligible",
-    "visa_sponsorship", "skills", "evidence",
+    "visa_sponsorship", "skills", "evidence", "apply_email",
 ]
 
 
 def extract_hash(row: dict[str, Any]) -> str:
     """Fingerprint of the extracted values, so re-extraction only writes jobs whose results changed."""
-    values = {c: row.get(c) for c in EXTRACT_FIELDS if c not in ("extract_version", "extract_hash")}
+    values = {c: row.get(c) for c in EXTRACT_FIELDS if c not in ("extract_version", "extract_hash")
+              and not (c in ONLY_WHEN_SET and row.get(c) is None)}
     return hashlib.sha256(json.dumps(values, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()
 
 
@@ -92,7 +97,10 @@ def _row(job: dict[str, Any]) -> dict[str, Any]:
         "skills": job.get("skills") or [],
         "evidence": {"level": job.get("evidence") or [], "role": job.get("role_evidence") or [],
                      "location": job.get("location_evidence") or [],
-                     "eligibility": job.get("eligibility_reason")},
+                     "eligibility": job.get("eligibility_reason"),
+                     # The sentence the application email came from (extract/apply_email.py), only when found.
+                     **({"apply": job["apply_email_evidence"]} if job.get("apply_email_evidence") else {})},
+        "apply_email": job.get("apply_email"),
     }
 
 
@@ -148,10 +156,12 @@ def label_row(r: dict[str, Any]) -> dict[str, Any]:
         "visa_sponsorship": r.get("visa_sponsorship") if r.get("visa_sponsorship") in VISA else "unknown",
         "skills": _texts(r.get("skills")),
         "evidence": _json(r.get("evidence"), None),
+        "apply_email": r.get("apply_email"),
     }
     # to_row sets extract_hash over the same values; rows without one get a hash of what's stored.
     row["label_hash"] = r.get("extract_hash") or hashlib.sha256(
-        json.dumps({k: row[k] for k in LABEL_FIELDS}, sort_keys=True, default=str).encode()).hexdigest()
+        json.dumps({k: row[k] for k in LABEL_FIELDS if not (k in ONLY_WHEN_SET and row[k] is None)},
+                   sort_keys=True, default=str).encode()).hexdigest()
     row["evidence"] = Jsonb(row["evidence"]) if row["evidence"] is not None else None
     return row
 

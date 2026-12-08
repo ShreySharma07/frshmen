@@ -20,6 +20,9 @@ from sources.text import html_to_text
 from sources.timeutil import to_utc_iso
 
 NAME = "hn"
+# Posts often ask for applications by email: scripts/fetch_jobs.py reads the address
+# (extract/apply_email.py) so the job page can offer "Email to apply".
+APPLY_BY_EMAIL = True
 SEARCH_URL = "https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=6"
 THREAD_TITLE = "Ask HN: Who is hiring?"
 # A header part that names a role, used to pick the title out of "Company | Role | Place | ...".

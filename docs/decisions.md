@@ -4,6 +4,26 @@ Newest first. Each entry: date, options considered, choice, why.
 
 ---
 
+## 2026-12-08 — Jobs that take applications by email
+- **Measured (December 2026 HN thread):** 72 of 169 job posts give an email (55 plain, 17 written
+  to dodge bots: `jobs [at] acme [dot] io`); 17 give only an email. Those posts were on the board
+  as the HN post itself, with "Apply" opening the HN comment and the address buried in the text.
+- **Options:** an "Email to apply" button · the button plus an agent draft · leave as is.
+  **Choice (Shrey):** the button plus an agent draft.
+- **Extraction (`extract/apply_email.py`):** for sources that set `APPLY_BY_EMAIL` (HN only:
+  on an ATS page the Apply button already does the job, and a stray `privacy@` would be wrong).
+  Plain addresses, and hidden ones only in unmistakable forms (brackets, or a spelled-out "dot"),
+  so prose like "working at Springshare.Send" never becomes an address. The address next to
+  "apply / send / CV / resume" wins over a "Questions:" one; noreply/privacy-style ones never
+  count. 65 of 169 December posts get one.
+- **Stored on the label** (`job_labels.apply_email`, migration 0024, shown in `job_cards`), with
+  its sentence in `evidence.apply`. Fingerprinted only when set, so other jobs aren't rewritten.
+- **Draft (`api/src/apply_draft.py`, `POST /api/jobs/{id}/apply-draft`):** Premium when Premium is
+  on, one agent message. Gemini writes from the post and the resume under the agent's email rules
+  (checked by `agent.draft_problem`, one rewrite if broken) and follows the post's own instructions
+  (subject, what to include). The resume's email and phone are removed before the prompt. The
+  person sends it from their mail app or Gmail; nothing is sent for them.
+
 ## 2026-12-07 — HN companies' own careers pages, every role in discovery, Rippling fixed
 - **Measured (December 2026 thread):** 169 job posts. 26 link a board we read directly (weekly
   discovery handles those); **109 link the company's own site or careers page**, which nothing
