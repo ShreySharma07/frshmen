@@ -4,6 +4,32 @@ Newest first. Each entry: date, options considered, choice, why.
 
 ---
 
+## 2026-12-15 — More startups: wider YC filter and Ashby boards from Common Crawl
+- **Problem:** 406 Ashby companies were on file, but 172 were never verified (a slug guessed from
+  the name) and new ones came only from YC AI startups with 10+ people and HN posts.
+- **Options:** (A) retry the 172 with more slug variants · (B) widen the YC filter · (C) a new
+  source: Common Crawl's public URL index of `jobs.ashbyhq.com/<slug>`.
+  **Choice (Shrey):** all three, for every startup with an open SDE, AI/ML or mobile role, any region.
+- **A dropped on evidence:** domain-based variants (`acme.com`, `acme-com`, `acme`, without
+  `ai`/`hq`) for 25 of the 172 found 0 Ashby boards, and `scripts/detect_careers.py` had already
+  read 135 of their websites without finding one. They aren't on Ashby.
+- **B:** discovery takes every active, hiring YC startup from batch 2021 on, any sector and size
+  (`import_yc.is_startup_candidate`); `scripts/import_yc.py` run by hand keeps its AI filter.
+- **C:** `scripts/discover_companies.py` reads the latest 2 crawls' CDX index (up to 40 pages each)
+  and probes each new slug once through Ashby's posting API (no other ATS, no guessing).
+  Category `ashby_index`; the name comes from the slug, so check it in the PR.
+- **Role screen (changes 2026-12-07):** a board qualifies only with at least one title that could
+  be an SDE, AI/ML, backend or mobile role (`extract/role.py` on the title). The whole board is
+  fetched; the page's filters decide the rest.
+- **Limits:** per weekly run, 200 YC and 600 Ashby-index candidates, the next window each ISO week
+  (869 YC startups were new on 2026-12-15, so about 5 weeks to cover them); HN posts are all
+  probed every week. PR batch up to 100 (was 20). Workflow timeout 120 min (was 60).
+- **Cost to watch:** each new Ashby board is one more request per pipeline run (2 s pace on one
+  host; 600 more boards ≈ 20 more minutes of Ashby fetching per run), and every job on a kept board is
+  stored, so watch `measure-storage` against Supabase's 500 MB.
+- **Not verified here:** index.commoncrawl.org was unreachable from the cloud sandbox this was
+  built in; the PR's dry run in Actions is its first real read.
+
 ## 2026-12-15 — Plain SDE roles need only Python
 - **Problem:** a plain "Software Engineer / Software Developer / SDE" title counted only when its
   description showed Python **and** AI/ML work, so junior SDE roles at Python shops were dropped.

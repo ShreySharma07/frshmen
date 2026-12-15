@@ -72,6 +72,12 @@ def is_candidate(c: dict[str, Any]) -> bool:
     )
 
 
+def is_startup_candidate(c: dict[str, Any]) -> bool:
+    """For weekly discovery (2026-12-15): any sector and any size. scripts/discover_companies.py
+    keeps only boards with an open SDE, AI/ML, backend or mobile title."""
+    return c.get("status") == "Active" and c.get("isHiring") is not False and batch_year(c.get("batch")) >= MIN_BATCH_YEAR
+
+
 def is_india_candidate(c: dict[str, Any]) -> bool:
     return (
         c.get("status") == "Active"
@@ -98,9 +104,10 @@ def norm(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
-def new_entries(dataset: list[dict[str, Any]], existing: list[dict[str, Any]], india: bool = False) -> list[dict[str, Any]]:
+def new_entries(dataset: list[dict[str, Any]], existing: list[dict[str, Any]], india: bool = False,
+                any_sector: bool = False) -> list[dict[str, Any]]:
     known = {norm(c["name"]) for c in existing} | {norm(str(c["slug"])) for c in existing if c.get("slug")}
-    wanted = is_india_candidate if india else is_candidate
+    wanted = is_india_candidate if india else is_startup_candidate if any_sector else is_candidate
     out = []
     for c in sorted(dataset, key=lambda c: (-batch_year(c.get("batch")), c["name"].lower())):
         if not wanted(c) or norm(c["name"]) in known or norm(c["slug"]) in known:

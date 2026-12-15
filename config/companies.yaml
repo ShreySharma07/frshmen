@@ -2,7 +2,8 @@
 #
 # Fields:
 #   name      display name
-#   category  lab | infra | applied | devtools | robotics | india | mnc | yc | community
+#   category  lab | infra | applied | devtools | robotics | india | mnc | yc | community | hn
+#             | ashby_index (an Ashby board found in Common Crawl's URL index, scripts/discover_companies.py)
 #   hq        in | us | eu | uk | ca | global   (pruning hint only; job location is read per posting)
 #   website   the company's site; scripts/detect_careers.py finds its careers system from it. A new
 #             company can be added with only name/category/hq/website: detection fills ats and slug
