@@ -171,6 +171,36 @@ def test_companies_added_with_only_a_website_wait_for_detection(tmp_path, monkey
     assert "| Acme | mnc | not checked yet |" in (tmp_path / "report.md").read_text()
 
 
+def _main_with_one_failing_board(tmp_path, monkeypatch, error):
+    from sources.http import FetchError
+
+    cfg = tmp_path / "companies.yaml"
+    text = "companies:\n  - {name: FarEye, category: india, hq: in, ats: darwinbox, slug: fareye}\n"
+    cfg.write_text(text)
+    monkeypatch.setattr(vc, "ROOT", tmp_path)
+    monkeypatch.setattr(vc, "COMPANIES", cfg)
+    monkeypatch.setattr(vc, "REPORT", tmp_path / "report.md")
+
+    def fail(get, company, http=None):
+        raise FetchError(error)
+
+    monkeypatch.setattr(vc, "find_board", fail)
+    monkeypatch.setattr("sys.argv", ["verify_companies.py"])
+    code = vc.main()
+    assert cfg.read_text() == text  # left unchanged either way
+    return code
+
+
+def test_a_board_answering_with_a_server_error_is_not_a_blocked_network(tmp_path, monkeypatch):
+    # 2026-12-15: FarEye's Darwinbox gave HTTP 500 while it was the only company due; the run failed.
+    assert _main_with_one_failing_board(tmp_path, monkeypatch, "fareye.darwinbox.in: HTTP 500") == 0
+
+
+def test_no_answer_at_all_still_fails_the_run(tmp_path, monkeypatch):
+    error = "fareye.darwinbox.in: <urlopen error [Errno -3] Temporary failure in name resolution>"
+    assert _main_with_one_failing_board(tmp_path, monkeypatch, error) == 1
+
+
 # --- Wrong-company matches (2026-11-12): a board that answers to the name isn't proof it is theirs.
 
 GH = "https://boards-api.greenhouse.io/v1/boards/"
