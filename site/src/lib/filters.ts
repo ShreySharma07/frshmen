@@ -38,7 +38,7 @@ export function bandOf(years: number): Band {
   return years < 1 ? "0-1" : years < 3 ? "1-3" : years < 5 ? "3-5" : years < 8 ? "5-8" : "8+";
 }
 
-const ROLES: Role[] = ["all", "target", "ai_ml", "backend", "mobile"];
+const ROLES: Role[] = ["all", "target", "ai_ml", "backend", "mobile", "swe"];
 const WORKPLACES: Workplace[] = ["any", "remote", "hybrid", "onsite"];
 const POSTED: Posted[] = ["any", "24h", "7d", "30d"];
 const SOURCES: Source[] = ["all", "company", "hn", "boards"];

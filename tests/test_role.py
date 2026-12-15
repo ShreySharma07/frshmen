@@ -22,7 +22,11 @@ NO_PY = "Experience with Go and Java. You will build AI products."
     ("Software Engineer, Backend", PY, True, "backend"),
     ("Backend Engineer - Studio Media Platform", NO_PY, False, "backend"),  # not a Python stack
     ("Software Engineer - New Grad", PY_AI, True, "generic_swe"),
-    ("Software Engineer, Platform", NO_PY, False, "generic_swe"),
+    ("Software Engineer, Platform", NO_PY, False, "swe"),
+    # Python is enough for a plain SDE title (Shrey, 2026-12-15); AI/ML work makes it generic_swe.
+    ("Software Development Engineer I", "Strong CS fundamentals; Python or Java", True, "swe"),
+    ("SDE 1", "Data structures, algorithms, Python", True, "swe"),
+    ("Software Developer", "Django REST APIs in Python, Postgres", True, "swe"),
     ("Frontend Engineer, Chanakya", PY_AI, False, None),
     ("Software Engineer, Frontend", PY_AI, False, None),
     ("Quality Assurance Engineer", PY_AI, False, None),
@@ -74,3 +78,11 @@ def test_mobile_family(title, description, target):
     assert r.is_target is target
     if target:
         assert r.family == "mobile"
+
+
+def test_swe_evidence_keeps_the_python_and_ai_lines():
+    r = match_role("Software Engineer", "About us\n- Python services\n- Ship LLM agents to customers", P)
+    kinds = {e["kind"]: e["snippet"] for e in r.evidence}
+    assert r.family == "generic_swe"
+    assert kinds["swe_requirement"] == "- Python services"
+    assert kinds["ai_ml_work"] == "- Ship LLM agents to customers"

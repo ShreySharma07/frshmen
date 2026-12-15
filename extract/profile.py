@@ -24,7 +24,8 @@ class Profile:
     backend_requires_any: tuple[str, ...]
     generic_swe_enabled: bool
     generic_swe_titles: tuple[str, ...]
-    generic_swe_groups: tuple[tuple[str, ...], ...]
+    generic_swe_requires_any: tuple[str, ...]
+    generic_swe_ai_ml_any: tuple[str, ...] = ()
     mobile_titles: tuple[str, ...] = ()
     mobile_generic_titles: tuple[str, ...] = ()
     mobile_requires_any: tuple[str, ...] = ()
@@ -47,7 +48,8 @@ def load_profile(path: Path = DEFAULT_PATH) -> Profile:
         backend_requires_any=tuple(p.lower() for p in raw.get("backend_requires_any", [])),
         generic_swe_enabled=bool(swe.get("enabled", False)),
         generic_swe_titles=tuple(p.lower() for p in swe.get("titles", [])),
-        generic_swe_groups=tuple(tuple(w.lower() for w in group) for group in swe.get("requires_all_groups", [])),
+        generic_swe_requires_any=tuple(w.lower() for w in swe.get("requires_any", [])),
+        generic_swe_ai_ml_any=tuple(w.lower() for w in swe.get("ai_ml_any", [])),
         skills=tuple(s.lower() for s in raw.get("skills", [])),
         mobile_titles=tuple(p.lower() for p in mobile.get("titles", [])),
         mobile_generic_titles=tuple(p.lower() for p in mobile.get("generic_titles", [])),

@@ -298,8 +298,10 @@ def test_location_rules_are_an_opt_in_filter(mixed):
 def test_family_filter_groups_generic_swe_with_ai_ml(mixed):
     ai = {j["title"] for j in mixed.get("/api/jobs?role=ai_ml&eligible_only=true").json()["jobs"]}
     mobile = [j["title"] for j in mixed.get("/api/jobs?role=mobile").json()["jobs"]]
+    swe = [j["title"] for j in mixed.get("/api/jobs?role=swe").json()["jobs"]]
     assert ai == {"ML Engineer", "Software Engineer"} and mobile == ["Android Developer"]
-    assert mixed.get("/api/meta").json()["roles"] == {"target": 4, "ai_ml": 3, "backend": 0, "mobile": 1}
+    assert swe == ["Software Engineer"]  # a Python SWE with AI/ML work is in both filters
+    assert mixed.get("/api/meta").json()["roles"] == {"target": 4, "ai_ml": 3, "backend": 0, "mobile": 1, "swe": 1}
 
 
 @pytest.fixture

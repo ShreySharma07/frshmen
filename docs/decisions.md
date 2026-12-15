@@ -4,6 +4,45 @@ Newest first. Each entry: date, options considered, choice, why.
 
 ---
 
+## 2026-12-15 — More startups: wider YC filter and Ashby boards from Common Crawl
+- **Problem:** 406 Ashby companies were on file, but 172 were never verified (a slug guessed from
+  the name) and new ones came only from YC AI startups with 10+ people and HN posts.
+- **Options:** (A) retry the 172 with more slug variants · (B) widen the YC filter · (C) a new
+  source: Common Crawl's public URL index of `jobs.ashbyhq.com/<slug>`.
+  **Choice (Shrey):** all three, for every startup with an open SDE, AI/ML or mobile role, any region.
+- **A dropped on evidence:** domain-based variants (`acme.com`, `acme-com`, `acme`, without
+  `ai`/`hq`) for 25 of the 172 found 0 Ashby boards, and `scripts/detect_careers.py` had already
+  read 135 of their websites without finding one. They aren't on Ashby.
+- **B:** discovery takes every active, hiring YC startup from batch 2021 on, any sector and size
+  (`import_yc.is_startup_candidate`); `scripts/import_yc.py` run by hand keeps its AI filter.
+- **C:** `scripts/discover_companies.py` reads the latest 2 crawls' CDX index (up to 40 pages each)
+  and probes each new slug once through Ashby's posting API (no other ATS, no guessing).
+  Category `ashby_index`; the name comes from the slug, so check it in the PR.
+- **Role screen (changes 2026-12-07):** a board qualifies only with at least one title that could
+  be an SDE, AI/ML, backend or mobile role (`extract/role.py` on the title). The whole board is
+  fetched; the page's filters decide the rest.
+- **Limits:** per weekly run, 200 YC and 600 Ashby-index candidates, the next window each ISO week
+  (869 YC startups were new on 2026-12-15, so about 5 weeks to cover them); HN posts are all
+  probed every week. PR batch up to 100 (was 20). Workflow timeout 120 min (was 60).
+- **Cost to watch:** each new Ashby board is one more request per pipeline run (2 s pace on one
+  host; 600 more boards ≈ 20 more minutes of Ashby fetching per run), and every job on a kept board is
+  stored, so watch `measure-storage` against Supabase's 500 MB.
+- **First real read (PR dry run, 2026-12-15):** YC + HN gave 59 qualifying boards of 234 probed;
+  Common Crawl's index answered HTTP 504 to the page-count query even after retries. The reader
+  now tries the latest 5 crawls and reads the first 2 that answer, and keeps the pages it got
+  when a later page fails, so one overloaded crawl doesn't drop the whole source.
+
+## 2026-12-15 — Plain SDE roles need only Python
+- **Problem:** a plain "Software Engineer / Software Developer / SDE" title counted only when its
+  description showed Python **and** AI/ML work, so junior SDE roles at Python shops were dropped.
+- **Choice (Shrey):** Python in the description is enough ("Python + CS fundamentals"); AI/ML work
+  is a bonus, not a requirement.
+- **How:** role family `swe` for a plain SWE title with Python; `generic_swe` when the description
+  also shows AI/ML work (evidence kinds `swe_requirement` and `ai_ml_work`). The Role filter gets
+  "Software (Python)" (`role=swe`: `swe` + `generic_swe`); "AI/ML" still includes `generic_swe`.
+  Keywords in `config/profile.yaml` (`generic_swe.requires_any`, `ai_ml_any`). Extract version 7,
+  so every open job is relabelled on the next run.
+
 ## 2026-12-08 — Workday paced per cluster
 - **Problem:** since 2026-12-02 Workday answered ~290 "slow down" (HTTP 429) replies a run and
   47 of the 55 Workday boards (NVIDIA, Adobe, Intel, Cisco, HP, ...) failed in the 2026-12-08 run.

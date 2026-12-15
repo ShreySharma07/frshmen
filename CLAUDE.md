@@ -22,7 +22,7 @@ Read `skills.md` before touching extraction, sources, or filtering. It holds the
 
 ## User profile (drives filtering and ranking)
 - B.Tech CS with AI specialisation, graduated 2026 → eligible for "2026 batch", "new grad", "graduate", "0-1 year" roles. Also treat 2025/2027 batch targeting as a soft match.
-- Target: AI/ML Engineer, ML Research Engineer, Applied Scientist (junior), Data Scientist (junior), LLM/GenAI Engineer, MLOps (junior), AI Engineer, **Python Backend Engineer (junior; Python stack such as FastAPI/Django)**, Research Intern → only if full-time conversion is stated. Plain "Software Engineer" titles count only when the description shows Python and AI/ML work (`generic_swe` toggle). **Android and React Native developer roles** also count (`mobile` in `config/profile.yaml`); iOS-only and Flutter don't. Skip frontend/QA/sales roles. Role keywords live in `config/profile.yaml`; matching is in `extract/role.py`.
+- Target: AI/ML Engineer, ML Research Engineer, Applied Scientist (junior), Data Scientist (junior), LLM/GenAI Engineer, MLOps (junior), AI Engineer, **Python Backend Engineer (junior; Python stack such as FastAPI/Django)**, Research Intern → only if full-time conversion is stated. Plain "Software Engineer / Developer / SDE" titles count when the description shows Python; AI/ML work there is a bonus (`generic_swe` toggle, 2026-12-15). **Android and React Native developer roles** also count (`mobile` in `config/profile.yaml`); iOS-only and Flutter don't. Skip frontend/QA/sales roles. Role keywords live in `config/profile.yaml`; matching is in `extract/role.py`.
 - Locations: India (any city, but **hide onsite-only roles in Bengaluru and Hyderabad**; hybrid/remote there is fine), remote-global, and Europe/US **only if visa sponsorship is offered or relocation is explicit**.
 - Skills to match against (edit in `config/profile.yaml`): Python, PyTorch, FastAPI, LLMs, knowledge distillation, speculative decoding, CUDA kernels, agents/evals. Add the real resume list there.
 
@@ -43,7 +43,7 @@ Read `skills.md` before touching extraction, sources, or filtering. It holds the
 - Backend API: FastAPI on Cloudflare Python Workers, reading Supabase Postgres through Hyperdrive with asyncpg (2026-10-16; free: 100k requests/day, 100k queries/day, 10 ms CPU per request).
 - Frontend: **Next.js (React + TypeScript) static export in `site/`**, served by the API Worker (live since 2026-10-17; the old Vite app in `web/` was removed). Web first, a mobile app later; see "Frontend standards" below
 - LLM: none in the pipeline (rules only). An optional, off-by-default "Check my fit" button calls Gemini from the API for one job at a time (see `docs/decisions.md`)
-- Companies: curated list in `config/companies.yaml`, plus hiring YC AI startups imported from the yc-oss dataset (`scripts/import_yc.py`); only verified boards are fetched
+- Companies: curated list in `config/companies.yaml`, plus startups found weekly by `scripts/discover_companies.py` (hiring YC startups from the yc-oss dataset, HN board links, and Ashby boards from Common Crawl's URL index; 2026-12-15) that have an open SDE, AI/ML, backend or mobile title; only verified boards are fetched
 - Any change to the above is a new decision: present options, let Shrey choose, log it.
 
 ## Suggested build order

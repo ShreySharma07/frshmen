@@ -75,14 +75,17 @@ mobile:
 # Python backend roles are only a fit when the stack is Python; checked against the description.
 backend_requires_any: [python, fastapi, django, flask]
 
-# Plain "Software Engineer" titles (e.g. Scale's "Software Engineer - New Grad") count only when
-# the description shows Python AND AI/ML work. Set enabled: false to drop them.
+# Plain "Software Engineer / Developer / SDE" titles count when the description shows Python
+# (Shrey, 2026-12-15; before, Python AND AI/ML were both required). Role family "swe", shown
+# under the Software filter. When the description also shows AI/ML work, the family is
+# "generic_swe" and the job counts as AI/ML too. Set enabled: false to drop them.
 generic_swe:
   enabled: true
-  titles: [software engineer, software developer, sde, swe, forward deployed engineer]
-  requires_all_groups:
-    - [python]
-    - [llm, llms, machine learning, ml, ai, deep learning, pytorch, agentic, agents, inference, evaluations, nlp]
+  titles: [software engineer, software developer, software development engineer, sde, swe,
+           forward deployed engineer]
+  requires_any: [python]
+  ai_ml_any: [llm, llms, machine learning, ml, ai, deep learning, pytorch, agentic, agents, inference,
+              evaluations, nlp]
 
 skills:
   - python

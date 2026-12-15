@@ -327,6 +327,12 @@ def write_report(companies: list[dict[str, Any]], boards: dict[str, Board | None
     REPORT.write_text("\n".join(lines) + "\n")
 
 
+def answered_with_errors(errors: list[str]) -> bool:
+    """Whether every failure was a host answering with an HTTP status (FetchError "host: HTTP 500"),
+    as opposed to a connection that never got an answer, which is what a blocked network gives."""
+    return bool(errors) and all(re.search(r": HTTP \d{3}\b", e) for e in errors)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--only", nargs="*", help="check only these company names")
@@ -346,10 +352,12 @@ def main() -> int:
     http = HttpClient()  # no cache: we want a fresh answer about each board
     boards: dict[str, Board | None] = {}
     results: dict[str, dict[str, Any]] = {}
+    gave_up: list[str] = []
     for i, company in enumerate(companies, 1):
         try:
             board = find_board(http.get_json, company, http)
         except FetchError as e:
+            gave_up.append(str(e))
             print(f"[{i}/{len(companies)}] {company['name']}: gave up after retries, left unchanged ({e})", file=sys.stderr, flush=True)
             continue
         updated = dict(company, checked=date.today().isoformat())
@@ -366,6 +374,11 @@ def main() -> int:
         print(f"[{i}/{len(companies)}] {company['name']}: {status}", flush=True)
 
     if companies and not boards:
+        if answered_with_errors(gave_up):
+            # The network works: the boards' own hosts answered with errors (FarEye's Darwinbox
+            # gave HTTP 500 on 2026-12-15, the only company due). They're retried next run.
+            print("Nothing checked: every board due answered with an error. Files left unchanged.", file=sys.stderr)
+            return 0
         print("Nothing checked (network blocked?). Files left unchanged.", file=sys.stderr)
         return 1
     COMPANIES.write_text(rewrite_yaml(text, results))

@@ -4,7 +4,7 @@ import { apiErrorMessage } from "./apiError";
 
 export type Level = "fresher" | "maybe" | "experienced";
 export type Experience = "all" | "fresher" | "internship" | "0-1" | "0-2" | "0-3" | "0-5" | "unstated" | "experienced";
-export type Role = "all" | "target" | "ai_ml" | "backend" | "mobile";
+export type Role = "all" | "target" | "ai_ml" | "backend" | "mobile" | "swe";
 /** Minimum years a job asks, in bands (api/src/pg_queries.py BANDS). */
 export type Band = "0-1" | "1-3" | "3-5" | "5-8" | "8+";
 
@@ -24,7 +24,7 @@ export interface JobSummary {
   yoe_max: number | null;
   yoe_evidence: string | null;
   batch_years: number[];
-  role_family: "ai_ml" | "backend" | "generic_swe" | "mobile" | null;
+  role_family: "ai_ml" | "backend" | "generic_swe" | "swe" | "mobile" | null;
   category?: string | null; // general category for everyone's roles (config/role_families.yaml)
   visa_sponsorship: "yes" | "no" | "unknown";
   highlight: { kind: string; text: string } | null;
