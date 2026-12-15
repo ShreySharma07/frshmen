@@ -58,7 +58,8 @@ HN_THREADS = 2
 # Common Crawl's URL index (https://index.commoncrawl.org): the latest crawls' captures under
 # jobs.ashbyhq.com. Read through its public CDX API, a few pages per crawl.
 CC_COLLECTIONS = "https://index.commoncrawl.org/collinfo.json"
-CC_CRAWLS = 2
+CC_CRAWLS = 2  # crawls read, of
+CC_TRY = 5  # the latest this many: an overloaded crawl's index is skipped for an older one
 CC_MAX_PAGES = 40
 ASHBY_HOST = "jobs.ashbyhq.com"
 
@@ -132,18 +133,33 @@ def ashby_slug(url: str) -> str | None:
 
 
 def ashby_index_slugs(http: HttpClient) -> list[str]:
-    """Ashby board slugs seen by the latest Common Crawl crawls, each once (case ignored), sorted."""
+    """Ashby board slugs seen by recent Common Crawl crawls, each once (case ignored), sorted.
+
+    The index server is often overloaded (HTTP 503/504, 2026-12-15 dry run): a crawl whose query
+    fails is skipped for the next older one, and a page that fails ends that crawl with what it
+    already gave. Up to CC_CRAWLS crawls that answer, out of the latest CC_TRY.
+    """
     crawls = http.get_json(CC_COLLECTIONS) or []
     slugs: dict[str, str] = {}
-    for crawl in crawls[:CC_CRAWLS]:
+    answered = 0
+    for crawl in crawls[:CC_TRY]:
         api = crawl.get("cdx-api")
-        if not api:
+        if not api or answered >= CC_CRAWLS:
             continue
         query = f"{api}?url={ASHBY_HOST}/*&output=json&fl=url"
-        info = http.get_json(f"{query}&showNumPages=true") or {}
+        try:
+            info = http.get_json(f"{query}&showNumPages=true") or {}
+        except FetchError as e:
+            print(f"Common Crawl {crawl.get('id')}: skipped ({e})", file=sys.stderr, flush=True)
+            continue
+        answered += 1
         pages = min(int(info.get("pages") or 0), CC_MAX_PAGES)
         for page in range(pages):
-            body = http.get_text(f"{query}&page={page}", accept="application/json") or ""
+            try:
+                body = http.get_text(f"{query}&page={page}", accept="application/json") or ""
+            except FetchError as e:
+                print(f"Common Crawl {crawl.get('id')}: stopped at page {page} ({e})", file=sys.stderr, flush=True)
+                break
             for line in body.splitlines():
                 try:
                     url = json.loads(line).get("url", "")

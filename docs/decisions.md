@@ -27,8 +27,10 @@ Newest first. Each entry: date, options considered, choice, why.
 - **Cost to watch:** each new Ashby board is one more request per pipeline run (2 s pace on one
   host; 600 more boards ≈ 20 more minutes of Ashby fetching per run), and every job on a kept board is
   stored, so watch `measure-storage` against Supabase's 500 MB.
-- **Not verified here:** index.commoncrawl.org was unreachable from the cloud sandbox this was
-  built in; the PR's dry run in Actions is its first real read.
+- **First real read (PR dry run, 2026-12-15):** YC + HN gave 59 qualifying boards of 234 probed;
+  Common Crawl's index answered HTTP 504 to the page-count query even after retries. The reader
+  now tries the latest 5 crawls and reads the first 2 that answer, and keeps the pages it got
+  when a later page fails, so one overloaded crawl doesn't drop the whole source.
 
 ## 2026-12-15 — Plain SDE roles need only Python
 - **Problem:** a plain "Software Engineer / Software Developer / SDE" title counted only when its

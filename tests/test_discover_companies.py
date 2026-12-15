@@ -109,6 +109,32 @@ def test_ashby_index_slugs_reads_every_page_once_per_slug():
     assert "url=jobs.ashbyhq.com/*&output=json&fl=url&page=1" in http.calls[-1]
 
 
+class FlakyCdx(FakeCdx):
+    """Newest crawl times out; the next answers but its second page fails."""
+
+    def get_json(self, url):
+        if url == dc.CC_COLLECTIONS:
+            return [{"id": n, "cdx-api": f"https://index.commoncrawl.org/{n}-index"} for n in ("new", "mid", "old")]
+        self.calls.append(url)
+        if "/new-index" in url:
+            raise dc.FetchError("index.commoncrawl.org: HTTP 504")
+        return {"pages": 3}
+
+    def get_text(self, url, accept=""):
+        self.calls.append(url)
+        if url.endswith("page=1"):
+            raise dc.FetchError("index.commoncrawl.org: HTTP 504")
+        crawl = url.split("/")[3].split("-index")[0]
+        return '{"url": "https://jobs.ashbyhq.com/board-%s"}\n' % crawl
+
+
+def test_ashby_index_slugs_skips_an_overloaded_crawl_and_keeps_partial_pages():
+    http = FlakyCdx()
+    # "mid" stops at its failed page 1, "old" too: each keeps its page 0.
+    assert dc.ashby_index_slugs(http) == ["board-mid", "board-old"]
+    assert not any("/new-index" in c and "page=" in c for c in http.calls)
+
+
 def test_window_covers_a_long_list_over_successive_weeks():
     items = list(range(10))
     assert dc.window(items, 20, 3) == items
