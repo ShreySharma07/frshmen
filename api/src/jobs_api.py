@@ -140,7 +140,7 @@ PENDING = '{"pending": true}'
 
 
 Experience = Literal["all", "fresher", "internship", "0-0", "0-1", "0-2", "0-3", "0-4", "0-5", "unstated", "experienced"]
-RoleName = Literal["all", "target", "ai_ml", "backend", "mobile"]
+RoleName = Literal["all", "target", "ai_ml", "backend", "mobile", "swe"]
 Band = Literal["0-1", "1-3", "3-5", "5-8", "8+"]
 
 

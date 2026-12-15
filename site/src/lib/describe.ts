@@ -55,7 +55,7 @@ export function highlightParts(text: string, tech: string[]): { text: string; ma
   return text.split(re).map((part, i) => ({ text: part, mark: i % 2 === 1 })).filter((p) => p.text);
 }
 
-export const FAMILY: Record<string, string> = { ai_ml: "AI/ML", backend: "Backend", mobile: "Mobile", generic_swe: "Software engineering with Python + AI/ML" };
+export const FAMILY: Record<string, string> = { ai_ml: "AI/ML", backend: "Backend", mobile: "Mobile", generic_swe: "Software engineering with Python + AI/ML", swe: "Software engineering with Python" };
 /** General categories, in config/role_families.yaml order (labels mirror it). */
 export const CATEGORY: Record<string, string> = {
   ai_ml: "AI/ML & data science", data: "Data & analytics", backend: "Backend", frontend: "Frontend",

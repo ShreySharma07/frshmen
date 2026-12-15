@@ -20,8 +20,10 @@ INTERN = ("(title ILIKE '%intern' OR title ILIKE '%intern %' OR title ILIKE '%in
           "OR title ILIKE '%intern-%' OR title ILIKE '%intern/%' OR title ILIKE '%interns%' "
           "OR title ILIKE '%trainee%' OR title ILIKE '%apprentice%' OR title ILIKE '%co-op%')")
 
-# The page's Role filter. Plain SWE roles that passed the Python + AI/ML check count as AI/ML.
-FAMILIES = {"ai_ml": ("ai_ml", "generic_swe"), "backend": ("backend",), "mobile": ("mobile",)}
+# The page's Role filter. Plain SWE / SDE roles with Python count as Software; those whose
+# description also shows AI/ML work (generic_swe) count as AI/ML too.
+FAMILIES = {"ai_ml": ("ai_ml", "generic_swe"), "backend": ("backend",), "mobile": ("mobile",),
+            "swe": ("swe", "generic_swe")}
 
 
 # Experience bands for every level of experience (docs/decisions.md, 2026-11-13): a job sits in

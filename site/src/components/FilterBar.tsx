@@ -29,9 +29,10 @@ export function FilterBar({ filters, countries, onChange }: {
         value={filters.category ? `cat:${filters.category}` : filters.role}
         onChange={(v) => set(v.startsWith("cat:") ? { category: v.slice(4) } : { category: "", role: v as Role })}>
         <optgroup label="My roles">
-          <option value="target">AI/ML, backend, mobile</option>
+          <option value="target">AI/ML, software, backend, mobile</option>
           <option value="ai_ml">AI/ML</option>
           <option value="backend">Backend</option>
+          <option value="swe">Software (Python)</option>
           <option value="mobile">Mobile</option>
         </optgroup>
         {/* A profile's several kinds of work (docs/decisions.md, 2026-11-15). */}

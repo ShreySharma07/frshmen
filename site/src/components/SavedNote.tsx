@@ -8,7 +8,8 @@ import type { Role } from "@/lib/api";
 import { BAND_CHOICES, bandOf, SAVED_KEY, type Filters } from "@/lib/filters";
 
 const ROLE_LABEL: Record<Role, string> = {
-  all: "all roles", target: "AI/ML, backend and mobile", ai_ml: "AI/ML", backend: "backend", mobile: "mobile",
+  all: "all roles", target: "AI/ML, software, backend and mobile", ai_ml: "AI/ML", backend: "backend", mobile: "mobile",
+  swe: "software (Python)",
 };
 
 export function SavedNote({ filters }: { filters: Filters }) {

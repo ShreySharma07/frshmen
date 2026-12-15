@@ -4,6 +4,17 @@ Newest first. Each entry: date, options considered, choice, why.
 
 ---
 
+## 2026-12-15 — Plain SDE roles need only Python
+- **Problem:** a plain "Software Engineer / Software Developer / SDE" title counted only when its
+  description showed Python **and** AI/ML work, so junior SDE roles at Python shops were dropped.
+- **Choice (Shrey):** Python in the description is enough ("Python + CS fundamentals"); AI/ML work
+  is a bonus, not a requirement.
+- **How:** role family `swe` for a plain SWE title with Python; `generic_swe` when the description
+  also shows AI/ML work (evidence kinds `swe_requirement` and `ai_ml_work`). The Role filter gets
+  "Software (Python)" (`role=swe`: `swe` + `generic_swe`); "AI/ML" still includes `generic_swe`.
+  Keywords in `config/profile.yaml` (`generic_swe.requires_any`, `ai_ml_any`). Extract version 7,
+  so every open job is relabelled on the next run.
+
 ## 2026-12-08 — Workday paced per cluster
 - **Problem:** since 2026-12-02 Workday answered ~290 "slow down" (HTTP 429) replies a run and
   47 of the 55 Workday boards (NVIDIA, Adobe, Intel, Cisco, HP, ...) failed in the 2026-12-08 run.

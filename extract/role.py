@@ -1,8 +1,8 @@
 """Is this a role Shrey targets? Title first, description only to confirm.
 
-Families: "ai_ml", "backend" (Python stack only), "mobile" (Android / React Native)
-and "generic_swe" (plain Software Engineer titles whose description shows Python and
-AI/ML work). Excluded titles (frontend, iOS-only, QA, sales, ...) lose even if they
+Families: "ai_ml", "backend" (Python stack only), "mobile" (Android / React Native),
+"swe" (plain Software Engineer / SDE titles whose description shows Python) and
+"generic_swe" (the same, when the description also shows AI/ML work). Excluded titles (frontend, iOS-only, QA, sales, ...) lose even if they
 also match an include; a title naming Android or React Native is exempt from the
 mobile-related excludes ("iOS/Android Engineer" is still a fit).
 """
@@ -85,11 +85,15 @@ def match_role(title: str, description: str, profile: Profile) -> RoleMatch:
         evidence.append({"kind": "python_stack", "snippet": found})
 
     if family == "generic_swe":
-        for group in profile.generic_swe_groups:
-            found = _snippet(description, group)
-            if not found:
-                return RoleMatch(False, family, f"software role without any of {list(group)[:4]}...", evidence)
-            evidence.append({"kind": "swe_requirement", "snippet": found})
+        found = _snippet(description, profile.generic_swe_requires_any)
+        if not found:
+            return RoleMatch(False, "swe", "software role without Python in the description", evidence)
+        evidence.append({"kind": "swe_requirement", "snippet": found})
+        ai = _snippet(description, profile.generic_swe_ai_ml_any)
+        if ai:
+            evidence.append({"kind": "ai_ml_work", "snippet": ai})
+        else:
+            family = "swe"
 
     if profile.intern_requires_conversion and _INTERN.search(title):
         m = _CONVERSION.search(description)
@@ -97,7 +101,12 @@ def match_role(title: str, description: str, profile: Profile) -> RoleMatch:
             return RoleMatch(False, family, "internship without stated full-time conversion", evidence)
         evidence.append({"kind": "conversion", "snippet": _line_of(description, m.start())})
 
-    why = f"title matches {hit!r}" if hit else "software role with Python and AI/ML in the description"
+    if hit:
+        why = f"title matches {hit!r}"
+    elif family == "generic_swe":
+        why = "software role with Python and AI/ML in the description"
+    else:
+        why = "software role with Python in the description"
     return RoleMatch(True, family, why, evidence)
 
 
