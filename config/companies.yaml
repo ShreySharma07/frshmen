@@ -1139,3 +1139,105 @@ companies:
   - {name: Mudflap, category: ashby_index, hq: global, ats: ashby, slug: mudflap, verified: true, jobs: 26, ai_jobs: 2, checked: '2026-12-15'}
   - {name: Nash, category: yc, hq: us, ats: ashby, slug: nash, verified: true, jobs: 24, ai_jobs: 2, checked: '2026-12-15'}
   - {name: Gravie, category: ashby_index, hq: global, ats: ashby, slug: gravie, verified: true, jobs: 23, ai_jobs: 2, checked: '2026-12-15'}
+
+  # --- Auto-discovered on 2026-12-21 (scripts/discover_companies.py) ---
+  - {name: Generalist, category: ashby_index, hq: global, ats: ashby, slug: generalist, verified: true, jobs: 35, ai_jobs: 11, checked: '2026-12-21'}
+  - {name: Preply, category: ashby_index, hq: global, ats: ashby, slug: preply, verified: true, jobs: 107, ai_jobs: 25, checked: '2026-12-21'}
+  - {name: Pragmatike, category: ashby_index, hq: global, ats: ashby, slug: pragmatike, verified: true, jobs: 75, ai_jobs: 17, checked: '2026-12-21'}
+  - {name: Primeintellect, category: ashby_index, hq: global, ats: ashby, slug: PrimeIntellect, verified: true, jobs: 33, ai_jobs: 11, checked: '2026-12-21'}
+  - {name: Pluralis Research, category: ashby_index, hq: global, ats: ashby, slug: pluralis-research, verified: true, jobs: 12, ai_jobs: 12, checked: '2026-12-21'}
+  - {name: Rain, category: ashby_index, hq: global, ats: ashby, slug: rain, verified: true, jobs: 46, ai_jobs: 5, checked: '2026-12-21'}
+  - {name: Refractal, category: ashby_index, hq: global, ats: ashby, slug: refractal, verified: true, jobs: 29, ai_jobs: 4, checked: '2026-12-21'}
+  - {name: Iterable, category: ashby_index, hq: global, ats: ashby, slug: iterable, verified: true, jobs: 23, ai_jobs: 7, checked: '2026-12-21'}
+  - {name: Periodic Labs, category: ashby_index, hq: global, ats: ashby, slug: periodic-labs, verified: true, jobs: 27, ai_jobs: 6, checked: '2026-12-21'}
+  - {name: Masabi, category: ashby_index, hq: global, ats: ashby, slug: masabi, verified: true, jobs: 19, ai_jobs: 6, checked: '2026-12-21'}
+  - {name: Hercules, category: ashby_index, hq: global, ats: ashby, slug: hercules, verified: true, jobs: 33, ai_jobs: 4, checked: '2026-12-21'}
+  - {name: Nord Security, category: ashby_index, hq: global, ats: ashby, slug: nord-security, verified: true, jobs: 93, ai_jobs: 3, checked: '2026-12-21'}
+  - {name: Relayfi, category: ashby_index, hq: global, ats: ashby, slug: relayfi, verified: true, jobs: 32, ai_jobs: 3, checked: '2026-12-21'}
+  - {name: Goteleport, category: ashby_index, hq: global, ats: ashby, slug: goteleport, verified: true, jobs: 29, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Resonance, category: ashby_index, hq: global, ats: ashby, slug: Resonance, verified: true, jobs: 12, ai_jobs: 12, checked: '2026-12-21'}
+  - {name: Kaluza, category: ashby_index, hq: global, ats: ashby, slug: kaluza, verified: true, jobs: 53, ai_jobs: 2, checked: '2026-12-21'}
+  - {name: Regent, category: ashby_index, hq: global, ats: ashby, slug: REGENT, verified: true, jobs: 85, ai_jobs: 1, checked: '2026-12-21'}
+  - {name: Krea, category: ashby_index, hq: global, ats: ashby, slug: krea, verified: true, jobs: 16, ai_jobs: 5, checked: '2026-12-21'}
+  - {name: Preference Model, category: ashby_index, hq: global, ats: ashby, slug: Preference-Model, verified: true, jobs: 7, ai_jobs: 5, checked: '2026-12-21'}
+  - {name: Haystacknews, category: ashby_index, hq: global, ats: ashby, slug: haystacknews, verified: true, jobs: 21, ai_jobs: 4, checked: '2026-12-21'}
+  - {name: Pantograph, category: ashby_index, hq: global, ats: ashby, slug: pantograph, verified: true, jobs: 11, ai_jobs: 3, checked: '2026-12-21'}
+  - {name: Prompt, category: ashby_index, hq: global, ats: ashby, slug: Prompt, verified: true, jobs: 42, ai_jobs: 2, checked: '2026-12-21'}
+  - {name: WorkWhile, category: hn, hq: global, ats: ashby, slug: workwhilejobs, verified: true, jobs: 9, ai_jobs: 2, checked: '2026-12-21'}
+  - {name: Pomelo Care, category: ashby_index, hq: global, ats: ashby, slug: pomelo-care, verified: true, jobs: 72, ai_jobs: 1, checked: '2026-12-21'}
+  - {name: Interview Kickstart, category: ashby_index, hq: global, ats: ashby, slug: interview-kickstart, verified: true, jobs: 12, ai_jobs: 5, checked: '2026-12-21'}
+  - {name: Norm, category: ashby_index, hq: global, ats: ashby, slug: norm, verified: true, jobs: 30, ai_jobs: 4, checked: '2026-12-21'}
+  - {name: Quilter, category: ashby_index, hq: global, ats: ashby, slug: quilter, verified: true, jobs: 12, ai_jobs: 4, checked: '2026-12-21'}
+  - {name: Liveramp Inc, category: ashby_index, hq: global, ats: ashby, slug: liveramp-inc, verified: true, jobs: 44, ai_jobs: 3, checked: '2026-12-21'}
+  - {name: Focused, category: ashby_index, hq: global, ats: ashby, slug: focused, verified: true, jobs: 38, ai_jobs: 3, checked: '2026-12-21'}
+  - {name: Rescale, category: ashby_index, hq: global, ats: ashby, slug: rescale, verified: true, jobs: 23, ai_jobs: 3, checked: '2026-12-21'}
+  - {name: Meshy, category: ashby_index, hq: global, ats: ashby, slug: meshy, verified: true, jobs: 20, ai_jobs: 3, checked: '2026-12-21'}
+  - {name: Gooddata, category: ashby_index, hq: global, ats: ashby, slug: gooddata, verified: true, jobs: 9, ai_jobs: 3, checked: '2026-12-21'}
+  - {name: Litmus, category: yc, hq: us, ats: ashby, slug: litmus, verified: true, jobs: 34, ai_jobs: 2, checked: '2026-12-21'}
+  - {name: January, category: ashby_index, hq: global, ats: ashby, slug: january, verified: true, jobs: 17, ai_jobs: 2, checked: '2026-12-21'}
+  - {name: Kovari, category: ashby_index, hq: global, ats: ashby, slug: kovari, verified: true, jobs: 12, ai_jobs: 2, checked: '2026-12-21'}
+  - {name: Lightfield, category: ashby_index, hq: global, ats: ashby, slug: Lightfield, verified: true, jobs: 12, ai_jobs: 2, checked: '2026-12-21'}
+  - {name: Midjourney, category: ashby_index, hq: global, ats: ashby, slug: midjourney, verified: true, jobs: 10, ai_jobs: 2, checked: '2026-12-21'}
+  - {name: Hoyoverse, category: ashby_index, hq: global, ats: ashby, slug: hoyoverse, verified: true, jobs: 24, ai_jobs: 1, checked: '2026-12-21'}
+  - {name: Method, category: ashby_index, hq: global, ats: ashby, slug: method, verified: true, jobs: 13, ai_jobs: 1, checked: '2026-12-21'}
+  - {name: Higharc, category: ashby_index, hq: global, ats: ashby, slug: Higharc, verified: true, jobs: 7, ai_jobs: 1, checked: '2026-12-21'}
+  - {name: Lm Studio, category: ashby_index, hq: global, ats: ashby, slug: lm-studio, verified: true, jobs: 6, ai_jobs: 1, checked: '2026-12-21'}
+  - {name: Perk, category: ashby_index, hq: global, ats: ashby, slug: Perk, verified: true, jobs: 111, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Heron Power, category: ashby_index, hq: global, ats: ashby, slug: heron-power, verified: true, jobs: 56, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: M Kopa, category: ashby_index, hq: global, ats: ashby, slug: M-KOPA, verified: true, jobs: 50, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Leovegasgroup, category: ashby_index, hq: global, ats: ashby, slug: leovegasgroup, verified: true, jobs: 45, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Rainmaker, category: ashby_index, hq: global, ats: ashby, slug: rainmaker, verified: true, jobs: 21, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: SpruceID, category: hn, hq: global, ats: ashby, slug: spruceid, verified: true, jobs: 8, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Meticulous, category: ashby_index, hq: global, ats: ashby, slug: meticulous, verified: true, jobs: 6, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Navi AI, category: hn, hq: global, ats: ashby, slug: navi, verified: true, jobs: 5, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Persona, category: ashby_index, hq: global, ats: ashby, slug: persona.ai, verified: true, jobs: 30, ai_jobs: 6, checked: '2026-12-21'}
+  - {name: Niural, category: ashby_index, hq: global, ats: ashby, slug: Niural, verified: true, jobs: 33, ai_jobs: 5, checked: '2026-12-21'}
+  - {name: Qualified Health Pbc, category: ashby_index, hq: global, ats: ashby, slug: qualified-health-pbc, verified: true, jobs: 12, ai_jobs: 5, checked: '2026-12-21'}
+  - {name: Parallel Bio, category: ashby_index, hq: global, ats: ashby, slug: parallel-bio, verified: true, jobs: 7, ai_jobs: 5, checked: '2026-12-21'}
+  - {name: Generalrobotics, category: ashby_index, hq: global, ats: ashby, slug: generalrobotics, verified: true, jobs: 11, ai_jobs: 4, checked: '2026-12-21'}
+  - {name: Reflow, category: ashby_index, hq: global, ats: ashby, slug: reflow, verified: true, jobs: 15, ai_jobs: 3, checked: '2026-12-21'}
+  - {name: Plato, category: ashby_index, hq: global, ats: ashby, slug: plato.so, verified: true, jobs: 4, ai_jobs: 3, checked: '2026-12-21'}
+  - {name: Graymatter Robotics, category: ashby_index, hq: global, ats: ashby, slug: graymatter-robotics, verified: true, jobs: 18, ai_jobs: 2, checked: '2026-12-21'}
+  - {name: Phantom, category: ashby_index, hq: global, ats: ashby, slug: phantom, verified: true, jobs: 18, ai_jobs: 2, checked: '2026-12-21'}
+  - {name: Interface Ai, category: ashby_index, hq: global, ats: ashby, slug: interface-ai, verified: true, jobs: 17, ai_jobs: 2, checked: '2026-12-21'}
+  - {name: Nightfall Ai, category: ashby_index, hq: global, ats: ashby, slug: nightfall-ai, verified: true, jobs: 15, ai_jobs: 2, checked: '2026-12-21'}
+  - {name: Melotech, category: ashby_index, hq: global, ats: ashby, slug: melotech, verified: true, jobs: 13, ai_jobs: 2, checked: '2026-12-21'}
+  - {name: Promise, category: ashby_index, hq: global, ats: ashby, slug: Promise, verified: true, jobs: 11, ai_jobs: 2, checked: '2026-12-21'}
+  - {name: Kuro, category: ashby_index, hq: global, ats: ashby, slug: kuro, verified: true, jobs: 8, ai_jobs: 2, checked: '2026-12-21'}
+  - {name: Onoshealth, category: ashby_index, hq: global, ats: ashby, slug: onoshealth, verified: true, jobs: 8, ai_jobs: 2, checked: '2026-12-21'}
+  - {name: Moss, category: ashby_index, hq: global, ats: ashby, slug: moss, verified: true, jobs: 30, ai_jobs: 1, checked: '2026-12-21'}
+  - {name: Mesh, category: ashby_index, hq: global, ats: ashby, slug: mesh, verified: true, jobs: 26, ai_jobs: 1, checked: '2026-12-21'}
+  - {name: Kin, category: ashby_index, hq: global, ats: ashby, slug: kin, verified: true, jobs: 24, ai_jobs: 1, checked: '2026-12-21'}
+  - {name: Medraai, category: ashby_index, hq: global, ats: ashby, slug: medraai, verified: true, jobs: 17, ai_jobs: 1, checked: '2026-12-21'}
+  - {name: Originhq, category: ashby_index, hq: global, ats: ashby, slug: originhq, verified: true, jobs: 10, ai_jobs: 1, checked: '2026-12-21'}
+  - {name: Prudentia Sciences, category: ashby_index, hq: global, ats: ashby, slug: prudentia-sciences, verified: true, jobs: 10, ai_jobs: 1, checked: '2026-12-21'}
+  - {name: Lancedb, category: ashby_index, hq: global, ats: ashby, slug: lancedb, verified: true, jobs: 8, ai_jobs: 1, checked: '2026-12-21'}
+  - {name: Rainforest Pay, category: ashby_index, hq: global, ats: ashby, slug: rainforest-pay, verified: true, jobs: 7, ai_jobs: 1, checked: '2026-12-21'}
+  - {name: Joyfulhealth, category: ashby_index, hq: global, ats: ashby, slug: joyfulhealth, verified: true, jobs: 5, ai_jobs: 1, checked: '2026-12-21'}
+  - {name: Lanternhq, category: ashby_index, hq: global, ats: ashby, slug: lanternhq, verified: true, jobs: 5, ai_jobs: 1, checked: '2026-12-21'}
+  - {name: Philo, category: ashby_index, hq: global, ats: ashby, slug: philo, verified: true, jobs: 3, ai_jobs: 1, checked: '2026-12-21'}
+  - {name: Pennylane, category: ashby_index, hq: global, ats: ashby, slug: pennylane, verified: true, jobs: 210, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Formenergy, category: ashby_index, hq: global, ats: ashby, slug: formenergy, verified: true, jobs: 172, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Meter, category: ashby_index, hq: global, ats: ashby, slug: meter, verified: true, jobs: 65, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Picogrid, category: ashby_index, hq: global, ats: ashby, slug: picogrid, verified: true, jobs: 27, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Paxos, category: ashby_index, hq: global, ats: ashby, slug: paxos, verified: true, jobs: 26, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Protege, category: ashby_index, hq: global, ats: ashby, slug: protege, verified: true, jobs: 23, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Hauler Hero, category: ashby_index, hq: global, ats: ashby, slug: hauler-hero, verified: true, jobs: 14, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Credit Genie, category: hn, hq: global, ats: ashby, slug: creditgenie, verified: true, jobs: 13, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Leadbank, category: ashby_index, hq: global, ats: ashby, slug: leadbank, verified: true, jobs: 13, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Helios Intelligence Platforms, category: ashby_index, hq: global, ats: ashby, slug: helios-intelligence-platforms, verified: true, jobs: 8, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Foundationhealthcareers, category: ashby_index, hq: global, ats: ashby, slug: foundationhealthcareers, verified: true, jobs: 6, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Reach, category: ashby_index, hq: global, ats: ashby, slug: reach, verified: true, jobs: 6, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Chestnut, category: yc, hq: us, ats: ashby, slug: chestnut, verified: true, jobs: 4, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Linro, category: ashby_index, hq: global, ats: ashby, slug: linro, verified: true, jobs: 4, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: SalesJack, category: hn, hq: global, ats: ashby, slug: salesjack, verified: true, jobs: 3, ai_jobs: 0, checked: '2026-12-21'}
+  - {name: Lio, category: ashby_index, hq: global, ats: ashby, slug: lio, verified: true, jobs: 35, ai_jobs: 5, checked: '2026-12-21'}
+  - {name: Ibotta, category: ashby_index, hq: global, ats: ashby, slug: ibotta, verified: true, jobs: 36, ai_jobs: 4, checked: '2026-12-21'}
+  - {name: Peec, category: ashby_index, hq: global, ats: ashby, slug: peec, verified: true, jobs: 36, ai_jobs: 4, checked: '2026-12-21'}
+  - {name: Gainsight, category: ashby_index, hq: global, ats: ashby, slug: gainsight, verified: true, jobs: 28, ai_jobs: 4, checked: '2026-12-21'}
+  - {name: Onhires, category: ashby_index, hq: global, ats: ashby, slug: onhires, verified: true, jobs: 35, ai_jobs: 3, checked: '2026-12-21'}
+  - {name: Hawk, category: ashby_index, hq: global, ats: ashby, slug: hawk, verified: true, jobs: 18, ai_jobs: 3, checked: '2026-12-21'}
+  - {name: Noeri, category: ashby_index, hq: global, ats: ashby, slug: noeri, verified: true, jobs: 14, ai_jobs: 3, checked: '2026-12-21'}
+  - {name: Hiverge, category: ashby_index, hq: global, ats: ashby, slug: hiverge, verified: true, jobs: 8, ai_jobs: 3, checked: '2026-12-21'}
+  - {name: Ourritual, category: ashby_index, hq: global, ats: ashby, slug: OurRitual, verified: true, jobs: 3, ai_jobs: 3, checked: '2026-12-21'}
+  - {name: Profound, category: ashby_index, hq: global, ats: ashby, slug: Profound, verified: true, jobs: 118, ai_jobs: 2, checked: '2026-12-21'}
